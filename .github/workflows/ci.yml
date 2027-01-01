@@ -83,7 +83,7 @@ jobs:
       # The published file format specifications (spec/): every example against
       # its JSON Schema, and the two stand-alone generators against their
       # committed output. Needs only Python and the jsonschema package.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
