@@ -242,10 +242,11 @@ mod tests {
     /// Run frames until the list matches the bytes on screen.
     fn settle(h: &mut Harness<'static, State>) {
         for _ in 0..1000 {
-            h.run();
+            // The scan's answer may ask for more frames than one `run` allows: that is not a failure here.
+            let _ = h.run_ok();
             let (window, grid) = h.state();
             if matches!(&window.listing, Some(Ok(l)) if l.key == window.key(grid)) {
-                h.run();
+                crate::tests::settled(h);
                 return;
             }
             std::thread::sleep(std::time::Duration::from_millis(5));

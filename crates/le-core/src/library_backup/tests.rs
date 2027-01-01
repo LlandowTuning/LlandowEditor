@@ -169,7 +169,8 @@ fn clearing_history_removes_only_listed_files_and_only_in_a_folder_with_the_mark
     assert_eq!(tree(&backup.join(CURRENT)), current);
 
     // With the link gone and the folder back, the rest of the run is cleared; the person's file keeps the folder.
-    fs::remove_dir(run_dir.join("Hughes")).unwrap();
+    // A junction is removed as a folder, a symbolic link as a file.
+    if cfg!(windows) { fs::remove_dir(run_dir.join("Hughes")) } else { fs::remove_file(run_dir.join("Hughes")) }.unwrap();
     fs::rename(&outside, run_dir.join("Hughes")).unwrap();
     let report = prune(&backup, 30, month_later).unwrap();
     assert_eq!((report.removed_files, report.runs_cleared), (1, 0), "{report:?}");
