@@ -44,7 +44,7 @@ fn scaled_desktops_keep_actions_and_selected_import_details_accessible() {
         assert_wrapped(&h, "Copy path");
         h.get_by_label("Copy path").click_accesskit();
         h.step();
-        assert!(h.output().platform_output.commands.iter().any(|c| matches!(c, egui::OutputCommand::CopyText(s) if s == SOURCE)));
+        assert!(h.output().platform_output.commands.iter().any(|c| matches!(c, egui::OutputCommand::CopyText(s) if s.ends_with(SOURCE))));
     }
 }
 

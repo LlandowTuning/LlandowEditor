@@ -269,7 +269,9 @@ fn eight_mib_patterns_are_quick() {
         let ms = t.elapsed().as_millis();
         eprintln!("find {text:?}: {} hits in {:.1} ms", found.starts.len(), t.elapsed().as_secs_f64() * 1e3);
         // Debug builds are several times slower; the bar (150 ms) is for release.
-        assert!(ms < 1500, "{text}: {ms} ms, {} hits", found.starts.len());
+        // A shared build machine is slower again: there only a runaway search fails.
+        let limit = if std::env::var_os("CI").is_some() { 15_000 } else { 1500 };
+        assert!(ms < limit, "{text}: {ms} ms, {} hits", found.starts.len());
     }
     // Runs check every cell, and a narrow range only scans its bytes.
     let runs = compile(&Query { monotonic: Monotonic::Rising, run_min: 6, ..q("") }, &v).unwrap();

@@ -136,6 +136,12 @@ fn a_project_that_cannot_be_finished_leaves_no_folder() {
     let refused = create::create(&run, project).unwrap_err();
     assert_eq!(refused, Refusal::Failed("car_stage2.bin changed after the folder was read.".into()));
     assert_eq!(fs::read_dir(&run).unwrap().count(), 0, "a half-made project was left behind");
+    // Nor do the folders that were made to hold it stay; one that was there before does.
+    fs::create_dir(run.join("kept")).unwrap();
+    let nested = create::Planned { folders: vec!["kept".into(), "vw".into(), "golf".into()], ..project.clone() };
+    assert!(matches!(create::create(&run, &nested).unwrap_err(), Refusal::Failed(_)));
+    assert_eq!(fs::read_dir(run.join("kept")).unwrap().count(), 0, "empty folders were left behind");
+    fs::remove_dir(run.join("kept")).unwrap();
 
     // A project whose paths Windows programs could not open is skipped before anything is made.
     let deep = create::Planned { folders: vec!["f".repeat(120), "g".repeat(120)], ..project.clone() };

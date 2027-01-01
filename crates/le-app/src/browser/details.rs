@@ -399,7 +399,8 @@ fn properties(ui: &mut egui::Ui, e: &Entry, s: &Summary, facts: Option<&Facts>, 
         }
         // Where the first file came from, who brought it in and when (UX-12).
         let source = e.property(IMPORT_SOURCE);
-        let file = Path::new(source).file_name().map_or_else(|| source.to_string(), |n| n.to_string_lossy().into_owned());
+        // The project may have been made on another system: either kind of separator ends the folders.
+        let file = source.rsplit(['/', '\\']).find(|part| !part.is_empty()).unwrap_or(source).to_string();
         items.push(Field { empty: "not recorded", hover: Some(source.to_string()), ..Field::new("Imported from", file) });
         items.push(Field { empty: "not recorded", ..Field::new("Imported by", e.property(IMPORTED_BY)) });
         items.push(Field::new("Imported", plain_time(&s.created_at)));

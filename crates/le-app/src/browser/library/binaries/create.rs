@@ -174,18 +174,33 @@ pub(super) fn create(run: &Path, item: &Planned) -> Result<(PathBuf, String), Re
         return Err(Refusal::Skipped(why));
     }
     let image = read(original)?;
+    // The folders below the run that are not there yet: a project that fails takes them away again.
     let mut parent = run.to_path_buf();
-    parent.extend(&item.folders);
-    fs::create_dir_all(&parent).map_err(|e| format!("Could not make the folder {}: {e}", parent.display()))?;
-    let building = reserve_project(&parent, &format!("{BUILDING}{}", item.title))?;
-    let made = fill(&building, item, original, image).and_then(|what| Ok((claim(&building, &parent, &item.title)?, what)));
+    let mut fresh = Vec::new();
+    for folder in &item.folders {
+        parent.push(folder);
+        if !parent.exists() {
+            fresh.push(parent.clone());
+        }
+    }
+    let made = (|| {
+        fs::create_dir_all(&parent).map_err(|e| format!("Could not make the folder {}: {e}", parent.display()))?;
+        let building = reserve_project(&parent, &format!("{BUILDING}{}", item.title))?;
+        fill(&building, item, original, image).and_then(|what| Ok((claim(&building, &parent, &item.title)?, what))).map_err(|why| {
+            // The folder was made here a moment ago: all that is in it is this attempt's.
+            let left = fs::remove_dir_all(&building)
+                .err()
+                .map(|e| format!(" Could not remove the unfinished project at {} — {e}", building.display()))
+                .unwrap_or_default();
+            format!("{why}{left}")
+        })
+    })();
     made.map_err(|why| {
-        // The folder was made here a moment ago: all that is in it is this attempt's.
-        let left = fs::remove_dir_all(&building)
-            .err()
-            .map(|e| format!(" Could not remove the unfinished project at {} — {e}", building.display()))
-            .unwrap_or_default();
-        Refusal::Failed(format!("{why}{left}"))
+        // Deepest first. Only an empty folder goes: one another project uses by now stays.
+        for folder in fresh.iter().rev() {
+            let _ = fs::remove_dir(folder);
+        }
+        Refusal::Failed(why)
     })
 }
 
