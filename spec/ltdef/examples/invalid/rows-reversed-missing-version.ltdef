@@ -1,0 +1,40 @@
+{
+  "format": "ltdef",
+  "formatVersion": {
+    "major": 1,
+    "minor": 0
+  },
+  "requires": [
+    "rowsReversed"
+  ],
+  "definition": {
+    "id": "reversed",
+    "name": "Reversed rows",
+    "createdAt": "2026-12-14T00:00:00Z"
+  },
+  "target": {
+    "length": 1024
+  },
+  "maps": [
+    {
+      "mapId": "sample",
+      "name": "Reversed rows",
+      "address": 32,
+      "columns": 2,
+      "rows": 3,
+      "storage": "u16HiLo",
+      "factor": 1,
+      "rowsReversed": true,
+      "yAxis": {
+        "source": {
+          "kind": "memory",
+          "address": 16,
+          "storage": "u16HiLo",
+          "signed": false,
+          "factor": 1,
+          "offset": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/le-units", "crates/le-files", "crates/le-core", "crates/le-services", "crates/le-app", "crates/le-ext", "crates/le-ext-sdk", "crates/le-ui", "crates/le-telemetry", "crates/le-log-import", "crates/le-ltn", "crates/le-analyser", "crates/le-command", "crates/le-mcp"]
+# The example plugins build for wasm32 in a small workspace of their own.
+exclude = ["crates/le-ext-sdk/examples"]
+
+[workspace.package]
+version = "0.0.2"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = 1
+
+# Line tables keep file and line in a backtrace. Full debug information made
+# the build folder grow past 300 GB.
+[profile.dev]
+debug = "line-tables-only"
+
+# The UI is unusable in an unoptimised build; keep dependencies fast in dev too.
+# Dependencies carry no debug information: nobody steps through them here.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false

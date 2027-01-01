@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "packId": "f79b65c216f64a4daa49eea1277d3146",
+  "name": "Fixture maps",
+  "origin": "user",
+  "createdAt": "2026-12-10T19:48:20Z",
+  "folders": [],
+  "maps": [
+    {
+      "mapId": "ef58c3c0adf845c79316000466e7ef20",
+      "name": "Table",
+      "symbol": "",
+      "description": "",
+      "folder": "",
+      "elementId": "29be8ad4bcdb448e8e98479e7d0abb27",
+      "address": 512,
+      "columns": 8,
+      "rows": 4,
+      "storage": "u16LoHi",
+      "signed": false,
+      "columnMajor": false,
+      "factor": 0.01,
+      "offset": 0.0,
+      "precision": null,
+      "unit": "",
+      "xAxis": {
+        "name": "rpm",
+        "unit": "",
+        "source": {
+          "kind": "memory",
+          "address": 496,
+          "storage": "u16LoHi",
+          "signed": false,
+          "factor": 1.0,
+          "offset": 0.0
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "comment": ""
+    },
+    {
+      "mapId": "0d7519045f574afda37a0de247871cc5",
+      "name": "Strided",
+      "symbol": "",
+      "description": "",
+      "folder": "",
+      "elementId": "29be8ad4bcdb448e8e98479e7d0abb27",
+      "address": 769,
+      "columns": 4,
+      "rows": 3,
+      "storage": "u8",
+      "signed": false,
+      "columnMajor": false,
+      "rowStride": 1,
+      "factor": 1.0,
+      "offset": 0.0,
+      "precision": null,
+      "unit": "",
+      "xAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "embeddedInRow",
+          "storage": "u8",
+          "signed": false,
+          "factor": 1.0,
+          "offset": 0.0
+        },
+        "precision": null
+      },
+      "comment": ""
+    }
+  ]
+}

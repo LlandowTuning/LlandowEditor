@@ -1,0 +1,9 @@
+{
+  "format": "ltdef",
+  "definition": {
+    "name": "Invalid example"
+  },
+  "target": {
+    "length": 1024
+  }
+}

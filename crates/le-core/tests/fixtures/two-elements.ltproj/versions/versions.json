@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "originalVersionId": "original",
+  "originalHistory": [
+    {
+      "at": "2026-12-10T09:00:00Z",
+      "previousVersionId": null,
+      "versionId": "original"
+    }
+  ],
+  "workingBaseVersionId": "original",
+  "versions": [
+    {
+      "versionId": "original",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-10T09:00:00Z",
+      "elements": {
+        "flash": {
+          "length": 4096,
+          "sha256": "00d9178e5fc0d1e1b328eab2d279dd30757a9b1ae04688e91d4e9889a9cf3900"
+        },
+        "eeprom": {
+          "length": 256,
+          "sha256": "27bc093874310861e13fec88d5ee532d503059c70cc8140b4ed38d74e4e393cf"
+        }
+      }
+    }
+  ]
+}

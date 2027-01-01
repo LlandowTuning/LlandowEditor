@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:checksums:1",
+  "title": "checksums.json",
+  "description": "Checksum blocks the user or a module defined, and the evidence that the original is stock.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "blocks": {
+      "title": "Blocks",
+      "description": "The blocks. Default empty.",
+      "type": "array",
+      "items": {
+        "title": "Block",
+        "description": "One checksum block.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "description": "The block's identifier.",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "description": "The block's name.",
+            "type": "string"
+          },
+          "elementId": {
+            "title": "Element id",
+            "description": "The element the block is in; empty means the first element. Default empty.",
+            "type": "string"
+          },
+          "algorithm": {
+            "title": "Algorithm",
+            "description": "How the checksum is computed.",
+            "oneOf": [
+              {
+                "description": "A sum: words of word bytes added into bits bits.",
+                "properties": {
+                  "kind": {
+                    "const": "sum",
+                    "description": "Constant sum."
+                  },
+                  "word": {
+                    "description": "Bytes per word: 1, 2 or 4.",
+                    "enum": [
+                      1,
+                      2,
+                      4
+                    ]
+                  },
+                  "bits": {
+                    "description": "Width of the sum: 8, 16 or 32.",
+                    "enum": [
+                      8,
+                      16,
+                      32
+                    ]
+                  },
+                  "complement": {
+                    "description": "none, ones or twos: what is stored. Default none.",
+                    "enum": [
+                      "none",
+                      "ones",
+                      "twos"
+                    ]
+                  },
+                  "order": {
+                    "description": "Byte order of the words: big or little. Default big.",
+                    "enum": [
+                      "big",
+                      "little"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "word",
+                  "bits"
+                ]
+              },
+              {
+                "description": "A CRC in the usual parameter model.",
+                "properties": {
+                  "kind": {
+                    "const": "crc",
+                    "description": "Constant crc."
+                  },
+                  "width": {
+                    "description": "Width in bits, 8 to 32.",
+                    "type": "integer",
+                    "minimum": 8,
+                    "maximum": 32
+                  },
+                  "poly": {
+                    "description": "The polynomial.",
+                    "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+                  },
+                  "init": {
+                    "description": "The initial value.",
+                    "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+                  },
+                  "refin": {
+                    "description": "Reflect input bytes.",
+                    "type": "boolean"
+                  },
+                  "refout": {
+                    "description": "Reflect the result.",
+                    "type": "boolean"
+                  },
+                  "xorout": {
+                    "description": "XORed into the result.",
+                    "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "width",
+                  "poly",
+                  "init",
+                  "refin",
+                  "refout",
+                  "xorout"
+                ]
+              },
+              {
+                "description": "A routine registered by id in the reading program. The parameters are passed to it unread.",
+                "properties": {
+                  "kind": {
+                    "const": "routine",
+                    "description": "Constant routine."
+                  },
+                  "id": {
+                    "description": "The routine's identifier.",
+                    "type": "string"
+                  },
+                  "params": {
+                    "description": "Parameters for the routine; any JSON value. Default null."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              }
+            ]
+          },
+          "ranges": {
+            "title": "Ranges",
+            "description": "The byte ranges the checksum covers, start inclusive, end exclusive.",
+            "type": "array",
+            "items": {
+              "title": "Range",
+              "description": "A range.",
+              "type": "object",
+              "properties": {
+                "start": {
+                  "title": "Start",
+                  "description": "First byte.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                },
+                "end": {
+                  "title": "End",
+                  "description": "One past the last byte.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "storage": {
+            "title": "Storage",
+            "description": "Where the result is stored.",
+            "type": "object",
+            "properties": {
+              "offset": {
+                "title": "Offset",
+                "description": "The element offset of the stored value.",
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+              },
+              "order": {
+                "title": "Order",
+                "description": "Byte order of the stored value. Default big.",
+                "enum": [
+                  "big",
+                  "little"
+                ]
+              },
+              "withComplement": {
+                "title": "With complement",
+                "description": "Whether the complement follows the value. Default false.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "offset"
+            ]
+          },
+          "needsOriginal": {
+            "title": "Needs original",
+            "description": "Whether the original file is needed to compute it. Default false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "algorithm",
+          "ranges",
+          "storage"
+        ]
+      }
+    },
+    "elementEvidence": {
+      "type": "object",
+      "description": "Evidence for other memories, keyed by element ID. Each declaration applies only to the matching Original hash for that element.",
+      "additionalProperties": {
+        "type": "object",
+        "$ref": "#/properties/originalEvidence"
+      }
+    },
+    "originalEvidence": {
+      "title": "Original evidence",
+      "description": "Why the original is believed to be stock.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "sha256": {
+          "title": "Sha256",
+          "description": "SHA-256 of the original the evidence is for.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+        },
+        "source": {
+          "title": "Source",
+          "description": "userMarked, readFromEcu or serverVerified.",
+          "enum": [
+            "userMarked",
+            "readFromEcu",
+            "serverVerified"
+          ]
+        },
+        "note": {
+          "title": "Note",
+          "description": "Free text. Default empty.",
+          "type": "string"
+        },
+        "recordedAt": {
+          "title": "Recorded at",
+          "description": "When it was recorded.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "sha256",
+        "source",
+        "recordedAt"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ]
+}

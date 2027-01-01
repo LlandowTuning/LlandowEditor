@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:common:1",
+  "title": "LlandowEditor formats: common definitions",
+  "description": "Definitions shared by the .ltdef and .ltproj schemas: identifiers, digests, timestamps, the writtenBy record and fixed-width integers.",
+  "$defs": {
+    "safeId": {
+      "title": "Safe identifier",
+      "description": "An identifier that is safe to use as a file name: 1 to 64 characters, each one of A-Z a-z 0-9 hyphen underscore, and not a name Windows keeps for a device (CON, PRN, AUX, NUL, COM0 to COM9, LPT0 to LPT9, in any case). Case is significant.",
+      "type": "string",
+      "pattern": "^(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9]|[Cc][Oo][Nn][Ii][Nn]\\$|[Cc][Oo][Nn][Oo][Uu][Tt]\\$)$)[A-Za-z0-9_-]{1,64}$"
+    },
+    "sha256": {
+      "title": "SHA-256",
+      "description": "A SHA-256 digest as 64 hexadecimal digits. Writers MUST use lower-case digits. Readers of project files compare digests as text, so a digest in capitals does not match.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "title": "UTC timestamp",
+      "description": "An RFC 3339 date and time in UTC, written with a trailing Z, to the second: 2026-12-12T18:00:00Z. Fractions of a second are allowed on reading. Readers do not interpret the value; it is information.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "writtenBy": {
+      "title": "Written by",
+      "description": "The program that wrote a file. Information only: a reader never accepts or refuses a file because of it.",
+      "type": "object",
+      "properties": {
+        "app": {
+          "title": "App",
+          "description": "The program's name, for example LlandowEditor.",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "description": "The program's version, as the program reports it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "app",
+        "version"
+      ]
+    },
+    "u8": {
+      "title": "Unsigned 8-bit integer",
+      "description": "A whole number from 0 to 255, written without a fraction or exponent.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "u32": {
+      "title": "Unsigned 32-bit integer",
+      "description": "A whole number from 0 to 4294967295, written without a fraction or exponent.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "u64": {
+      "title": "Unsigned 64-bit integer",
+      "description": "A whole number from 0 to 18446744073709551615, written without a fraction or exponent. Writers whose JSON numbers are binary doubles SHOULD NOT write values above 9007199254740991.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "schemaVersion1": {
+      "title": "Project format number",
+      "description": "The project format number. A reader of format number 1 reads exactly 1. Missing, 0 and non-integers are invalid; a larger number means the file was written by a newer program and MUST be refused or left alone, never half read.",
+      "type": "integer",
+      "const": 1
+    },
+    "hexBytes": {
+      "title": "Hexadecimal bytes",
+      "description": "Bytes as hexadecimal digits, two per byte, no separators, no prefix. Either case on reading; writers SHOULD use lower case.",
+      "type": "string",
+      "pattern": "^([0-9a-fA-F]{2})*$"
+    }
+  }
+}

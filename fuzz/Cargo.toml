@@ -1,0 +1,65 @@
+[package]
+name = "le-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Fuzz targets for SPEC3 SEC-6: malformed HEX/S-record, pack, WinOLS CSV and
+# project files fail in a bounded way, without panics. Run with cargo-fuzz on
+# nightly (see docs/BUILDING.md); CI only checks that every target compiles.
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+le-core = { path = "../crates/le-core" }
+le-ext = { path = "../crates/le-ext", features = ["test-net"] }
+le-services = { path = "../crates/le-services" }
+serde_json = "1"
+
+# Not a member of the main workspace: cargo-fuzz needs nightly and sanitizers.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "formats"
+path = "fuzz_targets/formats.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pack_import"
+path = "fuzz_targets/pack_import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "project_open"
+path = "fuzz_targets/project_open.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "expr"
+path = "fuzz_targets/expr.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fault_tables"
+path = "fuzz_targets/fault_tables.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "plugin_host"
+path = "fuzz_targets/plugin_host.rs"
+test = false
+doc = false
+bench = false

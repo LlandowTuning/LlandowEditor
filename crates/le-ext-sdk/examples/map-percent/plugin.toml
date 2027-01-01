@@ -1,0 +1,15 @@
+id = "map-percent"
+name = "Map percentage"
+version = "1.0.0"
+interface = 1
+wasm = "map_percent.wasm"
+author = "LlandowEditor examples"
+description = "Adds a percentage to every cell of the map the cursor is in."
+capabilities = ["maps.read", "edits.propose", "log"]
+
+[[commands]]
+id = "add"
+title = "Add 1% to the selected map"
+kind = "command"
+description = "Every cell of the map the cursor is in, by the percentage given."
+params = [{ id = "percent", label = "Percent", default = "1" }]

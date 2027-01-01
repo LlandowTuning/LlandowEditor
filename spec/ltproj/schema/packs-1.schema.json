@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:packs:1",
+  "title": "packs/packs.json",
+  "description": "The list of the project's map definition packs, and whether each is switched on.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "packs": {
+      "title": "Packs",
+      "description": "The packs. Each has a file packs/<packId>.json.",
+      "type": "array",
+      "items": {
+        "title": "Pack entry",
+        "description": "One pack.",
+        "type": "object",
+        "properties": {
+          "packId": {
+            "title": "Pack id",
+            "description": "The pack's identifier.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "description": "Whether the pack's maps are shown.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "packId",
+          "enabled"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "packs"
+  ]
+}

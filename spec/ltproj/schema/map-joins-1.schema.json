@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:map-joins:1",
+  "title": "map-joins.json",
+  "description": "The joins of a project: maps that are shown and edited together as one table. The parts stay separate maps in their packs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "joins"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "joins": {
+      "description": "In the order the user made them. Names differ without regard to case.",
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/join" }
+    }
+  },
+  "$defs": {
+    "join": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "members"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S" },
+        "kind": {
+          "description": "rows: the parts below each other. columns: the parts side by side. bytes: two 8-bit parts, the high bytes then the low bytes of one 16-bit number.",
+          "enum": ["rows", "columns", "bytes"]
+        },
+        "members": {
+          "description": "The parts in join order, each a pack ID and a map ID. No part appears twice.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "value": {
+          "description": "How the 16-bit number of a bytes join is read and shown: shown value = number × factor + offset.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["signed", "factor", "offset", "unit"],
+          "properties": {
+            "signed": { "type": "boolean" },
+            "factor": { "type": "number", "not": { "const": 0 } },
+            "offset": { "type": "number" },
+            "unit": { "type": "string", "maxLength": 32 },
+            "precision": {
+              "description": "Digits after the point; null or absent for automatic.",
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 8
+            }
+          }
+        }
+      },
+      "if": { "properties": { "kind": { "const": "bytes" } } },
+      "then": { "required": ["value"], "properties": { "members": { "maxItems": 2 } } },
+      "else": { "properties": { "value": false } }
+    },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }
+  }
+}

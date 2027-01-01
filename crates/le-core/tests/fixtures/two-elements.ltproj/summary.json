@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "projectId": "fixture-two-elements",
+  "name": "Two elements",
+  "createdAt": "2026-12-10T09:00:00Z",
+  "modifiedAt": "2026-12-10T09:00:00Z",
+  "properties": {},
+  "elements": [
+    {
+      "elementId": "flash",
+      "name": "Flash",
+      "length": 4096
+    },
+    {
+      "elementId": "eeprom",
+      "name": "EEPROM",
+      "length": 256
+    }
+  ],
+  "versionCount": 1,
+  "originalVersionId": "original",
+  "versions": [
+    {
+      "versionId": "original",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "createdAt": "2026-12-10T09:00:00Z"
+    }
+  ]
+}

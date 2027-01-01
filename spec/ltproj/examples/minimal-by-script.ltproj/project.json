@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "projectId": "minimal-by-script",
+  "name": "Minimal by script",
+  "createdAt": "2026-12-12T09:00:00Z",
+  "createdBy": {
+    "app": "make_minimal_project.py",
+    "version": "1"
+  },
+  "writtenBy": {
+    "app": "make_minimal_project.py",
+    "version": "1"
+  },
+  "elements": [
+    {
+      "elementId": "main",
+      "name": "sample.bin",
+      "length": 128,
+      "sha256": "0aedd4856f8eba0963627336ad5144a9a7dbe12498e6066f0165fc97d8ddee4c",
+      "regions": [
+        {
+          "regionId": "all",
+          "kind": "Flash",
+          "start": 0,
+          "length": 128,
+          "backing": {
+            "type": "image",
+            "offset": 0
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {},
+  "settings": {}
+}

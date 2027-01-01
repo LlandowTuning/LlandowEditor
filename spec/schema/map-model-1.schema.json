@@ -1,0 +1,1520 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:map-model:1",
+  "title": "LlandowEditor formats: the map model",
+  "description": "The map, axis, formula, value table, symbol, fault table, patch and memory definitions shared by the .ltdef schema and the project pack-file schema, so that the two cannot drift apart. No object here forbids unknown keys: readers ignore keys they do not know.",
+  "$defs": {
+    "storage": {
+      "title": "Storage type",
+      "description": "How one stored number is laid out in the file: the width and, for 16 and 32 bits, the byte order. HiLo is high byte first (big-endian); LoHi is low byte first (little-endian). f32 is an IEEE 754 single-precision float in the byte order named. u8 has no byte order.",
+      "enum": [
+        "u8",
+        "u16HiLo",
+        "u16LoHi",
+        "u32HiLo",
+        "u32LoHi",
+        "f32HiLo",
+        "f32LoHi"
+      ]
+    },
+    "integerStorage": {
+      "title": "Integer storage type",
+      "description": "A storage type that holds whole numbers (not f32).",
+      "enum": [
+        "u8",
+        "u16HiLo",
+        "u16LoHi",
+        "u32HiLo",
+        "u32LoHi"
+      ]
+    },
+    "languageCode": {
+      "title": "Language code",
+      "description": "A lower-case language code of 2 to 12 characters: it starts with a letter, continues with letters, digits or hyphens, and does not end with a hyphen (de, pt-br, zh-hans).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,10}[a-z0-9]$"
+    },
+    "bitField": {
+      "title": "Bit field",
+      "description": "A value packed into some bits of its storage word. The stored number is (word >> offset) & (2^width - 1), sign-extended within the field when the map is signed. offset + width MUST NOT exceed the width of the storage in bits; floats cannot hold bit fields.",
+      "type": "object",
+      "properties": {
+        "offset": {
+          "title": "Offset",
+          "description": "Position of the lowest bit of the field; 0 is the least significant bit of the word.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "width": {
+          "title": "Width",
+          "description": "Number of bits in the field, 1 or more.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      },
+      "required": [
+        "offset",
+        "width"
+      ]
+    },
+    "formula": {
+      "title": "Formula",
+      "description": "A conversion between the stored number and the shown value that is not a straight line or a reciprocal. Both texts are in the expression language of the specification (ASCII only, at most 512 bytes, at most 32 levels deep).",
+      "type": "object",
+      "properties": {
+        "toShown": {
+          "title": "To shown",
+          "description": "The shown value as a function of the stored number x.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\t\\n\\r\\x20-\\x7e]+$"
+        },
+        "toStored": {
+          "title": "To stored",
+          "description": "The stored number as a function of the shown value y. Optional; without it the stored number is found by search where toShown rises or falls steadily, otherwise the item is read-only.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\t\\n\\r\\x20-\\x7e]+$"
+        }
+      },
+      "required": [
+        "toShown"
+      ]
+    },
+    "bounds": {
+      "title": "Bounds",
+      "description": "The lowest and highest shown value an editor may write into a map. Cells already outside are left alone.",
+      "type": "object",
+      "properties": {
+        "min": {
+          "title": "Min",
+          "description": "Lowest shown value, or null for none.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max": {
+          "title": "Max",
+          "description": "Highest shown value, or null for none. MUST NOT be below min.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "valueText": {
+      "title": "Value text",
+      "description": "A stored number that is shown as text, for example 0 as Off. A map's own list of these is the older alternative to a shared value table.",
+      "type": "object",
+      "properties": {
+        "stored": {
+          "title": "Stored",
+          "description": "The stored number (signed if the map is signed; the field's number for a bit field).",
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "text": {
+          "title": "Text",
+          "description": "The text shown. MUST NOT be empty or only spaces.",
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "stored",
+        "text"
+      ]
+    },
+    "mapText": {
+      "title": "Map text",
+      "description": "A map's name and description in one other language.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "The name in that language.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "title": "Description",
+          "description": "The description in that language. Default empty.",
+          "type": "string",
+          "maxLength": 65536
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "axisSource": {
+      "title": "Axis source",
+      "description": "Where an axis's breakpoints come from. The kind selects which of the other keys apply.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "description": "index: the breakpoints are 0, 1, 2, and so on. fixed: they are listed in values. memory: they are read from the file, one per column (X) or row (Y), at address. embeddedInRow: each is stored just before the first value of its row (Y axis of a map stored row after row) or column (X axis of a map stored column after column).",
+          "enum": [
+            "index",
+            "fixed",
+            "memory",
+            "embeddedInRow"
+          ]
+        },
+        "values": {
+          "title": "Values",
+          "description": "kind fixed: the breakpoints as shown values, one per column or row. Missing ones read as not-a-number. For kind fixed: exactly one value per column (an X axis) or row (a Y axis), each finite. JSON Schema cannot compare with columns or rows, so a reader makes this check (a map that breaks it is not valid).",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "address": {
+          "title": "Address",
+          "description": "kind memory: the file offset of the first breakpoint; the others follow with no gap, each as wide as storage.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "storage": {
+          "title": "Storage",
+          "description": "kinds memory and embeddedInRow: the storage type of one breakpoint.",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/storage"
+        },
+        "signed": {
+          "title": "Signed",
+          "description": "kinds memory and embeddedInRow: whether the breakpoint is a signed number.",
+          "type": "boolean"
+        },
+        "factor": {
+          "title": "Factor",
+          "description": "kinds memory and embeddedInRow: shown value = stored number x factor + offset. With a formula this is only the nearest straight line.",
+          "type": "number"
+        },
+        "offset": {
+          "title": "Offset",
+          "description": "kinds memory and embeddedInRow: see factor.",
+          "type": "number"
+        },
+        "formula": {
+          "title": "Formula",
+          "description": "kinds memory and embeddedInRow: a conversion in place of factor and offset (feature formula).",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/formula"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fixed"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "properties": {
+              "values": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "memory"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "address",
+              "storage",
+              "signed",
+              "factor",
+              "offset"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "embeddedInRow"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "storage",
+              "signed",
+              "factor",
+              "offset"
+            ]
+          }
+        }
+      ]
+    },
+    "sourceMetadata": {
+      "type": "object",
+      "description": "Inert source references. Never execute these expressions or automatically bind a channel.",
+      "properties": {
+        "source": { "type": "string", "maxLength": 1024 },
+        "channelId": { "type": "string", "maxLength": 1024 },
+        "symbol": { "type": "string", "maxLength": 1024 },
+        "labels": {
+          "description": "Index axis captions in point order before display mirrors. Empty strings reserve blank headers.",
+          "type": "array",
+          "maxItems": 65536,
+          "items": { "type": "string", "maxLength": 1024, "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$" }
+        },
+        "scales": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "maxLength": 1024 },
+              "category": { "type": "string", "maxLength": 1024 },
+              "unit": { "type": "string", "maxLength": 1024 },
+              "format": { "type": "string", "maxLength": 1024 },
+              "expression": { "type": "string", "maxLength": 512 },
+              "inverse": { "type": "string", "maxLength": 512 }
+            }
+          }
+        }
+      }
+    },
+    "axis": {
+      "title": "Axis",
+      "description": "The breakpoints along one side of a map.",
+      "type": "object",
+      "properties": {
+        "stride": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "backwards": { "type": "boolean" },
+        "encoding": { "enum": ["direct", "add", "subtract"], "default": "direct" },
+        "sourceMetadata": { "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/sourceMetadata" },
+        "name": {
+          "title": "Name",
+          "description": "A name for the axis, for example Engine speed. Default empty.",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "The unit of the shown breakpoints. Default empty.",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/axisSource",
+          "description": "Where the breakpoints come from."
+        },
+        "precision": {
+          "title": "Precision",
+          "description": "Digits after the point when showing a breakpoint; null or absent for automatic.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u8"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ]
+    },
+    "inputs": {
+      "title": "Inputs",
+      "description": "The symbols that drive a map's axes and that its output stands for, by symbol id. Information for the tuner; nothing is computed from them. Every id MUST name a symbol of the same file (feature symbols).",
+      "type": "object",
+      "properties": {
+        "x": {
+          "title": "X",
+          "description": "The symbol that drives the columns.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "y": {
+          "title": "Y",
+          "description": "The symbol that drives the rows.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "title": "Output",
+          "description": "The symbol the map's output stands for.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "map": {
+      "title": "Map",
+      "description": "One map: a value, a curve or a table of values at an address of the file, how it is laid out and how its numbers are shown. A .ltdef map has no elementId and no potential; the project's pack file adds them.",
+      "type": "object",
+      "properties": {
+        "mapId": {
+          "title": "Map id",
+          "description": "The map's own identifier: stable, never reused within the file, 1 to 64 characters of A-Za-z0-9-_. Unique among the maps of a file.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "title": "Name",
+          "description": "The map's name, shown to the user. MUST NOT be empty or only spaces, or the map is left out. At most 1,024 bytes of UTF-8 (the schema can only limit characters, which is looser); a map over the limit is not valid.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "symbol": {
+          "title": "Symbol",
+          "description": "The short identifier a tuner knows the map by (WinOLS shows this as Id), for example KFMIRL. Default empty. At most 1,024 bytes of UTF-8 (the schema can only limit characters, which is looser); a map over the limit is not valid.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free text describing the map. Default empty. At most 65,536 bytes of UTF-8 (the schema can only limit characters, which is looser); a map over the limit is not valid.",
+          "type": "string",
+          "maxLength": 65536
+        },
+        "translations": {
+          "title": "Translations",
+          "description": "The map's name and description in other languages, keyed by language code. It never holds the language that name is written in. At most 64 languages.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/languageCode"
+          },
+          "additionalProperties": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/mapText"
+          },
+          "maxProperties": 64
+        },
+        "textLanguage": {
+          "title": "Text language",
+          "description": "The language name and description are written in, when it differs from the file's language.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/languageCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "folder": {
+          "title": "Folder",
+          "description": "The folder path of the map inside the file, with / between levels; empty for the top. Default empty. At most 4,096 bytes of UTF-8 (the schema can only limit characters, which is looser); a map over the limit is not valid.",
+          "type": "string",
+          "maxLength": 4096
+        },
+        "address": {
+          "title": "Address",
+          "description": "File offset of the first stored value (before any mirror or transpose is applied).",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "columns": {
+          "title": "Columns",
+          "description": "Number of columns as shown. columns x rows MUST be at most 65536.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "rows": {
+          "title": "Rows",
+          "description": "Number of rows as shown.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "storage": {
+          "title": "Storage",
+          "description": "How one value is stored.",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/storage"
+        },
+        "signed": {
+          "title": "Signed",
+          "description": "Whether the stored whole number is signed (two's complement within its width, or within the bit field). Ignored for floats. Default false.",
+          "type": "boolean"
+        },
+        "columnMajor": {
+          "title": "Column major",
+          "description": "Cells are stored column after column rather than row after row. Default false.",
+          "type": "boolean"
+        },
+        "rowsReversed": {
+          "title": "Reversed stored rows",
+          "description": "Reverse the stored row index after display mirrors and transpose, before line and stride addressing. The base address and axis order stay unchanged. Requires the rowsReversed feature in .ltdef and pack schema 2 in .ltproj.",
+          "type": "boolean",
+          "default": false
+        },
+        "cellStride": {
+          "title": "Cell stride",
+          "description": "Spare bytes after every cell (WinOLS SkipBytes). At most 65535. Default 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "rowStride": {
+          "title": "Row stride",
+          "description": "Spare bytes after every stored line, after the last cell's own cellStride (WinOLS LineSkipBytes). At most 65535. Default 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "bits": {
+          "title": "Bits",
+          "description": "Present when each value is a bit field of its storage word.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/bitField"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "factor": {
+          "title": "Factor",
+          "description": "The factor of the conversion. Required. Without a formula it MUST be finite and not 0. With a formula it is only the straight line nearest the formula (see the specification) and is ignored by readers that have formulas.",
+          "type": "number"
+        },
+        "offset": {
+          "title": "Offset",
+          "description": "Added after the factor. Default 0.",
+          "type": "number"
+        },
+        "preOffset": {
+          "title": "Pre offset",
+          "description": "Added to the stored number before the factor (a leading offset). Default 0.",
+          "type": "number"
+        },
+        "reciprocal": {
+          "title": "Reciprocal",
+          "description": "When true the shown value is factor / (stored number + preOffset) + offset. Default false.",
+          "type": "boolean"
+        },
+        "formula": {
+          "title": "Formula",
+          "description": "A conversion in place of factor, offset, preOffset and reciprocal (feature formula).",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/formula"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scales": {
+          "type": "array",
+          "description": "Optional named views of the stored cell. The default conversion stays unchanged. Names must be unique ignoring case and exclude Raw and Definition.",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "required": ["name", "formula"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "unit": { "type": "string", "maxLength": 256 },
+              "formula": { "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/formula" },
+              "precision": { "type": ["integer", "null"], "minimum": 0, "maximum": 8 },
+              "bounds": { "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/bounds" },
+              "readOnly": { "type": "boolean" }
+            }
+          }
+        },
+        "precision": {
+          "title": "Precision",
+          "description": "Digits after the point when showing a value; null or absent for automatic.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u8"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "The unit of the shown values. Default empty. At most 1,024 bytes of UTF-8 (the schema can only limit characters, which is looser); a map over the limit is not valid.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "bounds": {
+          "title": "Bounds",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/bounds",
+          "description": "Shown values an editor will not write past."
+        },
+        "valueTexts": {
+          "title": "Value texts",
+          "description": "Stored numbers shown as text. A map has its own texts or a valueTable, not both. At most 10,000 entries.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/valueText"
+          },
+          "maxItems": 10000
+        },
+        "valueTable": {
+          "title": "Value table",
+          "description": "The id of an entry of valueTables, for text shared with other maps (feature valueTables). The table MUST exist in the file.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputs": {
+          "title": "Inputs",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/inputs",
+          "description": "The symbols that drive the map (feature symbols)."
+        },
+        "initialShow": {
+          "title": "Initial cell display",
+          "description": "The preferred display when opening the map. Percent shows the change from the display baseline. This preference leaves cell storage, conversion and edit permissions unchanged.",
+          "enum": ["current", "original", "difference", "percent"],
+          "default": "current"
+        },
+        "transpose": {
+          "title": "Transpose",
+          "description": "Shown with rows and columns swapped. columns and rows are the shown size; the stored grid is rows x columns the other way round. Default false.",
+          "type": "boolean"
+        },
+        "mirrorX": {
+          "title": "Mirror x",
+          "description": "Shown with the columns in reverse order (and an X axis read from memory with them). Default false.",
+          "type": "boolean"
+        },
+        "mirrorY": {
+          "title": "Mirror y",
+          "description": "Shown with the rows in reverse order (and a Y axis read from memory with them). Default false.",
+          "type": "boolean"
+        },
+        "sourceMetadata": { "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/sourceMetadata" },
+        "xAxis": {
+          "title": "X axis",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/axis",
+          "description": "The breakpoints across the columns. Default: an index axis."
+        },
+        "yAxis": {
+          "title": "Y axis",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/axis",
+          "description": "The breakpoints down the rows. Default: an index axis."
+        },
+        "comment": {
+          "title": "Comment",
+          "description": "The tuner's own comment. Default empty. At most 65,536 bytes of UTF-8 (the schema can only limit characters, which is looser); a map over the limit is not valid.",
+          "type": "string",
+          "maxLength": 65536
+        },
+        "readOnly": {
+          "title": "Read only",
+          "description": "Edits are refused (putting cells back to the original stays allowed). Default false.",
+          "type": "boolean"
+        },
+        "step": {
+          "title": "Step",
+          "description": "What one plus or minus press adds, in shown units; null or absent for one stored count.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "coarseSteps": {
+          "title": "Coarse steps",
+          "description": "How many steps a coarse press takes; null or absent for 10.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mapId",
+        "name",
+        "address",
+        "columns",
+        "rows",
+        "storage",
+        "factor"
+      ],
+      "allOf": [
+        {
+          "description": "A map names its numbers with its own valueTexts or with a valueTable, not both.",
+          "if": {
+            "required": [
+              "valueTable"
+            ],
+            "properties": {
+              "valueTable": {
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "valueTexts": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "description": "Bit fields need a whole-number storage type.",
+          "if": {
+            "required": [
+              "bits"
+            ],
+            "properties": {
+              "bits": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "storage": {
+                "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/integerStorage"
+              }
+            }
+          }
+        },
+        {
+          "description": "Without a formula the factor MUST NOT be 0.",
+          "if": {
+            "required": [
+              "formula"
+            ],
+            "properties": {
+              "formula": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "factor": {
+                "not": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "valueEntry": {
+      "title": "Value table entry",
+      "description": "One line of a value table: a stored number or an inclusive range of them, and its text.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "title": "From",
+          "description": "The stored number, or the first of a range. A whole number, negative allowed.",
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "to": {
+          "title": "To",
+          "description": "The last number of a range, included. MUST NOT be below from. Absent or null for a single number.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "text": {
+          "title": "Text",
+          "description": "The text shown. MUST NOT be empty or only spaces. {value} is replaced by the stored number.",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "colour": {
+          "title": "Colour",
+          "description": "The colour of a cell with this value: # and six hex digits, red, green, blue. Since 1.2.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "tooltip": {
+          "title": "Tooltip",
+          "description": "More about the value, shown when the cell is pointed at. One line without control characters, at most 1024 bytes of UTF-8 (maxLength counts characters, so a reader MUST check the bytes too), MUST NOT be empty or only spaces. {value} is replaced by the stored number. Since 1.2.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024,
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+        }
+      },
+      "required": [
+        "from",
+        "text"
+      ]
+    },
+    "valueTable": {
+      "title": "Value table",
+      "description": "A number-to-text table that several maps, symbols and fault table columns can share. The first matching entry wins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "description": "The table's identifier, unique among the file's value tables.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "title": "Name",
+          "description": "A name for the table. Default empty.",
+          "type": "string"
+        },
+        "entries": {
+          "title": "Entries",
+          "description": "The entries, in order. At most 10000. Default empty.",
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/valueEntry"
+          }
+        },
+        "default": {
+          "title": "Default",
+          "description": "Shown for a number no entry matches; {value} is replaced here too. MUST NOT be empty or only spaces.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "symbol": {
+      "title": "Symbol",
+      "description": "A named address that is not a map: a RAM variable (kind ram, a processor address) or a single value in the file (kind file, a file offset).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "description": "The symbol's identifier, unique among the file's symbols.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "title": "Name",
+          "description": "The symbol's name. MUST NOT be empty or only spaces.",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free text. Default empty.",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "description": "ram: an address in the processor's RAM, given as cpuAddress, never read from the file. file: a value in the file at address.",
+          "enum": [
+            "ram",
+            "file"
+          ]
+        },
+        "cpuAddress": {
+          "title": "Cpu address",
+          "description": "kind ram: the processor address.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "address": {
+          "title": "Address",
+          "description": "kind file: the file offset of the value. The value's bytes MUST lie inside the file or the symbol is left out.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storage": {
+          "title": "Storage",
+          "description": "How the value is stored. A bit field needs a whole-number type.",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/storage"
+        },
+        "signed": {
+          "title": "Signed",
+          "description": "Whether the stored whole number is signed. Default false.",
+          "type": "boolean"
+        },
+        "bits": {
+          "title": "Bits",
+          "description": "Present when the value is a bit field of its word.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/bitField"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "factor": {
+          "title": "Factor",
+          "description": "Shown value = stored number x factor + offset. Default 1. Without a formula MUST be finite and not 0.",
+          "type": "number"
+        },
+        "offset": {
+          "title": "Offset",
+          "description": "See factor. Default 0.",
+          "type": "number"
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "The unit of the shown value. Default empty.",
+          "type": "string"
+        },
+        "precision": {
+          "title": "Precision",
+          "description": "Digits after the point; null or absent for automatic.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u8"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "formula": {
+          "title": "Formula",
+          "description": "A conversion in place of factor and offset (feature formula).",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/formula"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valueTable": {
+          "title": "Value table",
+          "description": "The id of a value table of the file, naming the numbers.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "storage"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ram"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "cpuAddress"
+            ],
+            "properties": {
+              "cpuAddress": {
+                "type": "integer"
+              },
+              "address": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "file"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "integer"
+              },
+              "cpuAddress": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "faultColumn": {
+      "title": "Fault table column",
+      "description": "One column of a fault table. Entry j of fault i is at address + i x stride + j x width, where width is the width of storage.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "The column heading. MUST NOT be empty or only spaces.",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "role": {
+          "title": "Role",
+          "description": "What the column holds. Default other.",
+          "enum": [
+            "code",
+            "customerCode",
+            "class",
+            "mask",
+            "enable",
+            "inhibit",
+            "other"
+          ]
+        },
+        "address": {
+          "title": "Address",
+          "description": "The file offset of fault 0's first entry in this column.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "storage": {
+          "title": "Storage",
+          "description": "How an entry is stored. Whole numbers only.",
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/integerStorage"
+        },
+        "signed": {
+          "title": "Signed",
+          "description": "Whether an entry is signed. Default false.",
+          "type": "boolean"
+        },
+        "bits": {
+          "title": "Bits",
+          "description": "Present when each entry is a bit field of its word.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/bitField"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stride": {
+          "title": "Stride",
+          "description": "Bytes from one fault's first entry to the next fault's. At least 1. Default: the width of storage times perFault.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "perFault": {
+          "title": "Per fault",
+          "description": "Entries per fault in this column, 1 to 16. Default 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "codeFormat": {
+          "title": "Code format",
+          "description": "For code and customerCode columns only: obd shows a 16-bit value as an OBD-II code (P0401); raw shows the number in hexadecimal. Default raw.",
+          "enum": [
+            "obd",
+            "raw",
+            null
+          ]
+        },
+        "valueTable": {
+          "title": "Value table",
+          "description": "The id of a value table of the file, naming the numbers; its text is shown first.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "address",
+        "storage"
+      ],
+      "allOf": [
+        {
+          "description": "codeFormat is only for code and customerCode columns.",
+          "if": {
+            "required": [
+              "codeFormat"
+            ],
+            "properties": {
+              "codeFormat": {
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "code",
+                  "customerCode"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "description": "OBD codes are 16-bit values without bit fields.",
+          "if": {
+            "required": [
+              "codeFormat"
+            ],
+            "properties": {
+              "codeFormat": {
+                "const": "obd"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "storage": {
+                "enum": [
+                  "u16HiLo",
+                  "u16LoHi"
+                ]
+              },
+              "bits": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "faultTable": {
+      "title": "Fault table",
+      "description": "A table of fault codes (DTCs) and the per-fault settings beside them: count faults, and a list of columns, entry i of every column belonging to fault i.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "description": "The table's identifier, unique among the file's fault tables.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "title": "Name",
+          "description": "The table's name. MUST NOT be empty or only spaces.",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "count": {
+          "title": "Count",
+          "description": "The number of faults, 1 to 100000.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "columns": {
+          "title": "Columns",
+          "description": "1 to 64 columns.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/faultColumn"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "count",
+        "columns"
+      ]
+    },
+    "patchEntry": {
+      "title": "Patch run",
+      "description": "One run of bytes a patch writes.",
+      "type": "object",
+      "properties": {
+        "address": {
+          "title": "Address",
+          "description": "The file offset of the run.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "original": {
+          "title": "Original",
+          "description": "The bytes expected there before the patch: a JSON array of whole numbers 0 to 255 (not hex text). Empty or absent when the definition does not say; then the file as first imported is what removing the patch puts back. When given it MUST have as many bytes as patched.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        },
+        "patched": {
+          "title": "Patched",
+          "description": "The bytes the patch writes: a JSON array of whole numbers 0 to 255 (not hex text). At least one byte. The run MUST lie inside the file.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "address",
+        "patched"
+      ]
+    },
+    "patch": {
+      "title": "Patch",
+      "description": "A named set of byte changes that can be applied to the file and taken off again. Runs MUST NOT overlap.",
+      "type": "object",
+      "properties": {
+        "patchId": {
+          "title": "Patch id",
+          "description": "The patch's identifier, unique among the file's patches.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "title": "Name",
+          "description": "The patch's name.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free text. Default empty.",
+          "type": "string",
+          "maxLength": 65536
+        },
+        "entries": {
+          "title": "Entries",
+          "description": "The runs. At least one.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/patchEntry"
+          },
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "patchId",
+        "name",
+        "entries"
+      ]
+    },
+    "memoryRegion": {
+      "title": "Memory region",
+      "description": "Bytes of the file that sit at processor addresses.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "A name for the region, for example Flash. Default empty.",
+          "type": "string"
+        },
+        "fileOffset": {
+          "title": "File offset",
+          "description": "The file offset of the region's first byte.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "cpuAddress": {
+          "title": "Cpu address",
+          "description": "The processor address of the region's first byte.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "length": {
+          "title": "Length",
+          "description": "The region's length in bytes.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        }
+      },
+      "required": [
+        "fileOffset",
+        "cpuAddress",
+        "length"
+      ]
+    },
+    "ramRange": {
+      "title": "RAM range",
+      "description": "A range of processor addresses that has no bytes in the file (RAM).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "A name for the range, for example RAM. Default empty.",
+          "type": "string"
+        },
+        "cpuAddress": {
+          "title": "Cpu address",
+          "description": "The processor address of the range's first byte.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "length": {
+          "title": "Length",
+          "description": "The range's length in bytes.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        }
+      },
+      "required": [
+        "cpuAddress",
+        "length"
+      ]
+    },
+    "memory": {
+      "title": "Memory",
+      "description": "How file offsets relate to the addresses the processor uses, and where its RAM is. Regions MUST NOT overlap, in file offsets or in processor addresses (RAM ranges included).",
+      "type": "object",
+      "properties": {
+        "regions": {
+          "title": "Regions",
+          "description": "Parts of the file with processor addresses.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/memoryRegion"
+          }
+        },
+        "ram": {
+          "title": "Ram",
+          "description": "RAM ranges with no bytes in the file.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/ramRange"
+          }
+        }
+      }
+    },
+    "source": {
+      "title": "Source",
+      "description": "Where a definition came from when it was converted from another format, and what the conversion could not carry over.",
+      "type": "object",
+      "properties": {
+        "format": {
+          "title": "Format",
+          "description": "The format it was converted from, for example WinOLS KP 839. Default empty.",
+          "type": "string"
+        },
+        "fileName": {
+          "title": "File name",
+          "description": "The name of the source file. Default empty.",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "description": "The title the source file gave. Default empty.",
+          "type": "string"
+        },
+        "author": {
+          "title": "Author",
+          "description": "The author the source file gave. Default empty.",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "description": "The version the source file gave. Default empty.",
+          "type": "string"
+        },
+        "importedAt": {
+          "title": "Imported at",
+          "description": "When the conversion was made. Default empty.",
+          "type": "string"
+        },
+        "converter": {
+          "title": "Converter",
+          "description": "The plugin or extension that converted the file into this definition. Written by the editor into a project's pack; ignored when a definition file is read, because a file cannot say who converted it. A plugin or extension that did the work: which one, which version and which contract of its kind it spoke.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "title": "Id",
+              "description": "The provider's id: for a plugin, the plugin id, a slash and the service id.",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "description": "Its name when the work was done.",
+              "type": "string"
+            },
+            "version": {
+              "title": "Version",
+              "description": "Its version when the work was done.",
+              "type": "string"
+            },
+            "source": {
+              "title": "Source",
+              "description": "plugin, extension or built in.",
+              "type": "string"
+            },
+            "pluginHash": {
+              "title": "Plugin hash",
+              "description": "For a plugin: the SHA-256 of its files when the work was done.",
+              "type": "string"
+            },
+            "contract": {
+              "title": "Contract",
+              "description": "The contract version of its kind that it spoke.",
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version",
+            "source",
+            "contract"
+          ]
+        },
+        "losses": {
+          "title": "Losses",
+          "description": "Settings the conversion did not carry over, and how many maps had each.",
+          "type": "array",
+          "items": {
+            "title": "Loss",
+            "description": "One kind of loss.",
+            "type": "object",
+            "properties": {
+              "what": {
+                "title": "What",
+                "description": "What was lost, for example radix.",
+                "type": "string"
+              },
+              "count": {
+                "title": "Count",
+                "description": "How many maps had it.",
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+              }
+            },
+            "required": [
+              "what",
+              "count"
+            ]
+          }
+        },
+        "skipped": {
+          "title": "Skipped",
+          "description": "Maps the conversion left out, and why.",
+          "type": "array",
+          "items": {
+            "title": "Skipped map",
+            "description": "One map left out.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "title": "Name",
+                "description": "The map's name.",
+                "type": "string"
+              },
+              "reason": {
+                "title": "Reason",
+                "description": "Why it was left out. Default empty.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,268 @@
+[
+  {
+    "file": "not-json.ltdef",
+    "rule": "The file MUST be a JSON text.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "not valid JSON"
+  },
+  {
+    "file": "not-an-object.ltdef",
+    "rule": "The top level MUST be a JSON object.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "not an LlandowEditor definition file"
+  },
+  {
+    "file": "wrong-format.ltdef",
+    "rule": "format MUST be the text ltdef.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "its \"format\" is not \"ltdef\""
+  },
+  {
+    "file": "missing-version.ltdef",
+    "rule": "formatVersion with a major of 1 or more MUST be present.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "no format version"
+  },
+  {
+    "file": "major-zero.ltdef",
+    "rule": "A major version below 1 is not a version.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "no format version"
+  },
+  {
+    "file": "newer-major.ltdef",
+    "rule": "A reader MUST refuse a major version larger than the one it implements.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "made by a newer LlandowEditor"
+  },
+  {
+    "file": "unknown-required-feature.ltdef",
+    "rule": "A reader MUST refuse a file whose requires names a feature it does not know.",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "which this LlandowEditor does not know"
+  },
+  {
+    "file": "requires-not-a-list.ltdef",
+    "rule": "requires MUST be a list of text values (or null, or absent).",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "must be a list of names"
+  },
+  {
+    "file": "missing-definition-name.ltdef",
+    "rule": "definition.name is required.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "missing field `name`"
+  },
+  {
+    "file": "missing-target-length.ltdef",
+    "rule": "target.length is required.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "missing field `length`"
+  },
+  {
+    "file": "unsafe-definition-id.ltdef",
+    "rule": "definition.id, when given, MUST be a safe identifier.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "is not a valid pack ID"
+  },
+  {
+    "file": "duplicate-map-ids.ltdef",
+    "rule": "Map identifiers MUST be unique within the file.",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "two maps share an ID"
+  },
+  {
+    "file": "unsafe-map-id.ltdef",
+    "rule": "A map identifier MUST be a safe identifier.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "has an ID that is not valid"
+  },
+  {
+    "file": "map-missing-required-key.ltdef",
+    "rule": "Every map MUST have mapId, name, address, columns, rows, storage and factor; a map that cannot be read refuses the file.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "missing field `storage`"
+  },
+  {
+    "file": "map-wrong-type.ltdef",
+    "rule": "A key of the wrong type makes the map unreadable and refuses the file.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "invalid type: string"
+  },
+  {
+    "file": "map-fractional-integer.ltdef",
+    "rule": "Whole-number keys MUST be written as whole numbers (no fraction, no exponent).",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "invalid type: floating point"
+  },
+  {
+    "file": "dangling-value-table.ltdef",
+    "rule": "A map MUST NOT name a value table the file does not have.",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "which the pack does not have"
+  },
+  {
+    "file": "both-texts-and-table.ltdef",
+    "rule": "A map has its own valueTexts or a valueTable, not both; the map is left out.",
+    "outcome": "left-out",
+    "schema": "fails",
+    "message": "not both"
+  },
+  {
+    "file": "bad-check-bytes.ltdef",
+    "rule": "A check's bytes MUST be hexadecimal digits, two per byte, and not empty.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "is not hex bytes"
+  },
+  {
+    "file": "empty-check-bytes.ltdef",
+    "rule": "A check's bytes MUST NOT be empty.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "is not hex bytes"
+  },
+  {
+    "file": "overlapping-memory-regions.ltdef",
+    "rule": "Memory regions MUST NOT overlap in file offsets.",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "memory regions overlap in the file"
+  },
+  {
+    "file": "overlapping-cpu-addresses.ltdef",
+    "rule": "Memory regions MUST NOT overlap in processor addresses.",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "memory regions overlap in processor addresses"
+  },
+  {
+    "file": "map-past-end-of-file.ltdef",
+    "rule": "Every byte of a map MUST lie inside the target; the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "runs past the end of the file"
+  },
+  {
+    "file": "map-factor-zero.ltdef",
+    "rule": "Without a formula the factor MUST NOT be 0; the map is left out.",
+    "outcome": "left-out",
+    "schema": "fails",
+    "message": "factor must be a number other than 0"
+  },
+  {
+    "file": "map-too-many-cells.ltdef",
+    "rule": "A map MUST have at most 65536 cells; the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "is more than the 65536 a map may have"
+  },
+  {
+    "file": "map-formula-does-not-parse.ltdef",
+    "rule": "A formula MUST parse; the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "the formula for the shown value"
+  },
+  {
+    "file": "map-bits-too-wide.ltdef",
+    "rule": "A bit field MUST fit in the storage word; the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "do not fit in a 8-bit cell"
+  },
+  {
+    "file": "map-blank-name.ltdef",
+    "rule": "A map's name MUST NOT be empty or only spaces; the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "the map needs a name"
+  },
+  {
+    "file": "input-names-missing-symbol.ltdef",
+    "rule": "A map's inputs MUST name symbols the file has.",
+    "outcome": "refused",
+    "schema": "passes",
+    "message": "which the pack does not have"
+  },
+  {
+    "file": "patch-runs-overlap.ltdef",
+    "rule": "The runs of a patch MUST NOT overlap; the patch is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "two runs overlap"
+  },
+  {
+    "file": "patch-bytes-as-hex-text.ltdef",
+    "rule": "A patch's bytes are a list of numbers 0 to 255, not hexadecimal text.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "invalid type: string"
+  },
+  {
+    "file": "bad-language-code.ltdef",
+    "rule": "A language code is 2 to 12 lower-case characters (letters, digits, hyphen), starting with a letter.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "is not a language code"
+  },
+  {
+    "file": "map-fixed-axis-count-mismatch.ltdef",
+    "rule": "A fixed axis MUST list exactly as many values as the map has columns (X) or rows (Y); the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "fixed value"
+  },
+  {
+    "file": "map-name-too-long.ltdef",
+    "rule": "A map's name MUST be at most 1024 bytes; the map is left out.",
+    "outcome": "left-out",
+    "schema": "fails",
+    "message": "the name is 1025 bytes"
+  },
+  {
+    "file": "definition-name-too-long.ltdef",
+    "rule": "definition.name MUST be at most 1024 bytes.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "the pack's name is 1025 bytes"
+  },
+  {
+    "file": "map-address-overflows.ltdef",
+    "rule": "The farthest byte of a map MUST be worked out without overflow; the map is left out.",
+    "outcome": "left-out",
+    "schema": "passes",
+    "message": "too large"
+  },
+  {
+    "file": "rows-reversed-missing-feature.ltdef",
+    "rule": "A map with reversed stored rows MUST require rowsReversed.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "reversed stored rows need format 1.1"
+  },
+  {
+    "file": "rows-reversed-missing-version.ltdef",
+    "rule": "A map with reversed stored rows MUST use format 1.1 or later.",
+    "outcome": "refused",
+    "schema": "fails",
+    "message": "reversed stored rows need format 1.1"
+  }
+]

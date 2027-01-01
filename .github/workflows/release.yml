@@ -1,0 +1,263 @@
+# Signed installers for Windows (MSI), macOS (.app in a notarised .dmg) and
+# Linux (AppImage and .deb, with signed SHA-256 checksums), SPEC3 SEC-1.
+#
+# A tag v<major>.<minor>.<patch> builds, signs and attaches everything to a
+# draft GitHub release; the version comes from the tag. Run it by hand
+# (workflow_dispatch) to try the packaging: missing signing secrets then give
+# unsigned packages with a warning instead of a failure.
+#
+# Secrets are referenced by name only; docs/BUILDING.md lists each one and how
+# to make it. A default build has no development tools: never add
+# --features dev-tools here.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stamp on the packages (major.minor.patch)"
+        required: true
+        default: "0.0.1"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: "1.100.1"
+
+jobs:
+  public-source:
+    uses: ./.github/workflows/public-source.yml
+
+  # Packaging waits for the tests of this commit: a release is never built from
+  # code that has not passed them. The same toolchain set-up as ci.yml's Windows
+  # test job.
+  test:
+    needs: public-source
+    name: Test before packaging (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        shell: bash
+        run: cargo test --locked --workspace
+
+  package:
+    needs: [public-source, test]
+    name: Package (${{ matrix.os }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows
+            runner: windows-latest
+            formats: '["wix"]'
+          - os: macos
+            runner: macos-latest
+            formats: '["app", "dmg"]'
+          # The oldest supported Ubuntu, so the AppImage runs on older glibc.
+          - os: linux
+            runner: ubuntu-22.04
+            formats: '["deb", "appimage"]'
+    env:
+      # On a tag, signing is required; by hand, it is optional.
+      REQUIRE_SIGNING: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+
+      - name: Version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then v="${GITHUB_REF_NAME#v}"; else v="$INPUT_VERSION"; fi
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::version must be major.minor.patch, got '$v'"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "LLANDOW_EDITOR_VERSION=$v" >> "$GITHUB_ENV"
+          if [ "$RUNNER_OS" = "Windows" ]; then echo "LLANDOW_EDITOR_PACKAGE=msi" >> "$GITHUB_ENV"; fi
+
+      - name: Install packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfuse2 file desktop-file-utils
+
+      - name: Install cargo-packager
+        shell: bash
+        run: cargo install cargo-packager --locked
+
+      - name: Build (release, no development tools)
+        shell: bash
+        run: cargo build --locked --release -p le-app -p le-analyser -p le-mcp
+
+      # ---- Windows: Authenticode on the program, then on the MSI ----------------
+      - name: Sign the program (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE) {
+            if ($env:REQUIRE_SIGNING -eq 'true') { Write-Error "WINDOWS_CERTIFICATE is not set: a release must be signed (SPEC3 SEC-1)"; exit 1 }
+            Write-Warning "WINDOWS_CERTIFICATE is not set: the program is not signed"; exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+          "SIGNTOOL=$($signtool.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PFX=$pfx" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $signtool.FullName sign /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 target\release\llandoweditor.exe target\release\llandowanalyser.exe target\release\llandoweditor-mcp.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # ---- Package configuration for this run ------------------------------------
+      - name: Write the package configuration
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          FORMATS: ${{ matrix.formats }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          jq --arg v "$VERSION" --argjson f "$FORMATS" --arg id "$APPLE_SIGNING_IDENTITY" '
+            .version = $v | .formats = $f
+            | if $id != "" then .macos.signingIdentity = $id else . end
+          ' packaging/packager.json > target/packager.json
+          cat target/packager.json
+
+      - name: Check the macOS signing secrets
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          HAVE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+          HAVE_ID: ${{ secrets.APPLE_SIGNING_IDENTITY != '' }}
+          HAVE_NOTARY: ${{ secrets.APPLE_API_KEY != '' && secrets.APPLE_API_ISSUER != '' && secrets.APPLE_API_KEY_P8 != '' }}
+        run: |
+          if [ "$HAVE_CERT" != "true" ] || [ "$HAVE_ID" != "true" ] || [ "$HAVE_NOTARY" != "true" ]; then
+            if [ "$REQUIRE_SIGNING" = "true" ]; then
+              echo "::error::Apple signing or notarisation secrets are missing: a release must be signed and notarised (SPEC3 SEC-1)"; exit 1
+            fi
+            echo "::warning::Apple signing or notarisation secrets are missing: the .app and .dmg are not signed or notarised"
+          fi
+
+      # The App Store Connect API key for notarisation, as a file for notarytool.
+      - name: Write the notarisation key (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -n "$APPLE_API_KEY_P8" ] && [ -n "$APPLE_API_KEY" ]; then
+            key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
+            printf '%s' "$APPLE_API_KEY_P8" > "$key"
+            echo "APPLE_API_KEY_PATH=$key" >> "$GITHUB_ENV"
+          fi
+
+      # cargo-packager signs the .app with APPLE_CERTIFICATE and notarises with the
+      # API key when they are set; without them it packages unsigned.
+      - name: Package
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          # linuxdeploy is itself an AppImage; FUSE is not available in containers.
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: cargo packager --release --config target/packager.json
+
+      - name: Sign the installer (Windows)
+        if: runner.os == 'Windows' && env.SIGNTOOL != ''
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          Get-ChildItem target\packages -Recurse -Filter *.msi | ForEach-Object {
+            & $env:SIGNTOOL sign /f $env:PFX /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Remove-Item $env:PFX
+
+      # ---- Checksums for every OS; a detached GPG signature on Linux ---------
+      - name: Collect the packages and their checksums
+        shell: bash
+        run: |
+          mkdir -p dist
+          find target/packages -maxdepth 2 -type f \( -name '*.msi' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) -exec cp {} dist/ \;
+          ls -l dist
+          [ -n "$(ls -A dist)" ] || { echo "::error::no packages were made"; exit 1; }
+          cd dist
+          if command -v sha256sum >/dev/null; then sha256sum -- * > "SHA256SUMS-${{ matrix.os }}"; else shasum -a 256 -- * > "SHA256SUMS-${{ matrix.os }}"; fi
+          cat "SHA256SUMS-${{ matrix.os }}"
+
+      - name: Sign the checksums (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+          LINUX_SIGNING_KEY_PASSPHRASE: ${{ secrets.LINUX_SIGNING_KEY_PASSPHRASE }}
+        run: |
+          if [ -z "$LINUX_SIGNING_KEY" ]; then
+            if [ "$REQUIRE_SIGNING" = "true" ]; then echo "::error::LINUX_SIGNING_KEY is not set: a release must be signed (SPEC3 SEC-1)"; exit 1; fi
+            echo "::warning::LINUX_SIGNING_KEY is not set: the checksums are not signed"; exit 0
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          printf '%s' "$LINUX_SIGNING_KEY" | gpg --batch --import
+          printf '%s' "$LINUX_SIGNING_KEY_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --armor --detach-sign --output dist/SHA256SUMS-linux.asc dist/SHA256SUMS-linux
+          rm -rf "$GNUPGHOME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Draft the GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create a draft release with the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l dist
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "LlandowEditor $TAG" \
+            --notes "Signed installers for Windows, macOS and Linux. Check downloads against the SHA256SUMS files; the Linux checksums carry a GPG signature (.asc)."

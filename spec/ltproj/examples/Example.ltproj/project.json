@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-project",
+  "name": "Example",
+  "createdAt": "2026-12-10T09:00:00Z",
+  "createdBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.1"
+  },
+  "writtenBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.1"
+  },
+  "elements": [
+    {
+      "elementId": "flash",
+      "name": "Flash",
+      "length": 1024,
+      "sha256": "c28774affa92f50d51a0c4b0b59beb3c06c3c1412d3378ead53f0b9e1990da9c",
+      "regions": [
+        {
+          "regionId": "flash-all",
+          "kind": "Flash",
+          "start": 0,
+          "length": 1024,
+          "backing": {
+            "type": "image",
+            "offset": 0
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "make": "Example",
+    "model": "Format sample",
+    "notes": "Made by hand to show the project format."
+  },
+  "settings": {}
+}

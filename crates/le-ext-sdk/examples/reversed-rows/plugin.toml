@@ -1,0 +1,14 @@
+id = "reversed-rows"
+name = "Example detector"
+version = "1.0.0"
+interface = 1
+revision = 5
+wasm = "reversed_rows.wasm"
+description = "Recognises a synthetic two-column table with its values stored in reverse row order."
+capabilities = ["image.read", "maps.propose"]
+
+[[commands]]
+id = "find"
+title = "Find reversed rows"
+kind = "detector"
+pack = "Example maps"

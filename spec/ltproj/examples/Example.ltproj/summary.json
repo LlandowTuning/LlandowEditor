@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-project",
+  "name": "Example",
+  "createdAt": "2026-12-10T09:00:00Z",
+  "modifiedAt": "2026-12-10T09:00:00Z",
+  "properties": {
+    "make": "Example",
+    "model": "Format sample",
+    "notes": "Made by hand to show the project format."
+  },
+  "elements": [
+    {
+      "elementId": "flash",
+      "name": "Flash",
+      "length": 1024
+    }
+  ],
+  "versionCount": 2,
+  "originalVersionId": "original",
+  "versions": [
+    {
+      "versionId": "original",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "createdAt": "2026-12-10T09:00:00Z"
+    },
+    {
+      "versionId": "stage1",
+      "parentId": "original",
+      "name": "Stage 1",
+      "notes": "More boost at low rpm; flag set.",
+      "createdAt": "2026-12-10T09:30:00Z"
+    }
+  ]
+}

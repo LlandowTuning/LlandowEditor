@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltsel:1",
+  "title": "Selection file (.ltsel)",
+  "description": "A saved byte selection, stored outside a project. Its own format number is 1; it is read only when exactly 1.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "description": "The selection file's version. A reader of version 1 reads exactly 1 and refuses anything else, including a larger number.",
+      "const": 1,
+      "type": "integer"
+    },
+    "elementId": {
+      "title": "Element id",
+      "description": "The element (file of a project) the selection was made on. Information; default none.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cellWidth": {
+      "title": "Cell width",
+      "description": "The width in bytes of the cells of the layout the selection was made in. Information.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+    },
+    "ranges": {
+      "title": "Ranges",
+      "description": "The selected byte ranges as [start, end) pairs of offsets. Each range MUST be non-empty (start below end) and end at or before the length of the file it is loaded on. Ranges that touch or overlap are joined on loading.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+          },
+          {
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "cellWidth",
+    "ranges"
+  ]
+}

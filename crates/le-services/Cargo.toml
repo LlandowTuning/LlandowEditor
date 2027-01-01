@@ -1,0 +1,23 @@
+[package]
+name = "le-services"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "LlandowEditor: the online-service contract the app codes against (plain data types, the local outbox and queue, the OnlineServices trait and the Extension UI contract). No network, crypto or credential code."
+
+[features]
+# A scriptable OnlineServices stand-in for tests (also compiled for this
+# crate's own tests).
+test-util = []
+
+[dependencies]
+# The checksum routine contract and the shared limits (no network, no credentials).
+le-core = { path = "../le-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+rand = "0.10"
+uuid = { version = "1", features = ["v4"] }
+# Types only (the Extension contract): no eframe, no rendering backend.
+egui = { version = "0.38", default-features = false }

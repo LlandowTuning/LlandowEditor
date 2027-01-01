@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "joins": [
+    {
+      "name": "Ignition, both halves",
+      "kind": "rows",
+      "members": [
+        ["example-maps", "ignition-low-load"],
+        ["example-maps", "ignition-high-load"]
+      ]
+    },
+    {
+      "name": "Boost limit",
+      "kind": "bytes",
+      "members": [
+        ["example-maps", "boost-limit-high-bytes"],
+        ["example-maps", "boost-limit-low-bytes"]
+      ],
+      "value": {
+        "signed": false,
+        "factor": 0.1,
+        "offset": 0.0,
+        "unit": "mbar",
+        "precision": 1
+      }
+    }
+  ]
+}

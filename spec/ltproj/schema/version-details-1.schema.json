@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:version-details:1",
+  "title": "version-details.json",
+  "description": "Details the user adds to versions, and the comment thread of the project.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "folders": {
+      "description": "Organisational folder names mapped to version IDs, independent of parent links.",
+      "type": "object",
+      "propertyNames": { "minLength": 1, "maxLength": 120 },
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId" }
+      }
+    },
+    "versions": {
+      "title": "Versions",
+      "description": "Version identifier to details. Default empty.",
+      "type": "object",
+      "additionalProperties": {
+        "title": "Version extras",
+        "description": "Details of one version.",
+        "type": "object",
+        "properties": {
+          "outputPs": {
+            "title": "Output ps",
+            "description": "Power in PS. Free text, default empty.",
+            "type": "string"
+          },
+          "outputKw": {
+            "title": "Output kw",
+            "description": "Power in kW. Free text, default empty.",
+            "type": "string"
+          },
+          "torqueNm": {
+            "title": "Torque nm",
+            "description": "Torque in Nm. Free text, default empty.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "comments": {
+      "title": "Comments",
+      "description": "Comments, oldest first. Default empty.",
+      "type": "array",
+      "items": {
+        "title": "Comment",
+        "description": "One comment.",
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "title": "Comment id",
+            "description": "The comment's identifier.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "versionId": {
+            "title": "Version id",
+            "description": "The version it is about, or absent for the project.",
+            "anyOf": [
+              {
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "title": "At",
+            "description": "When it was written.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+          },
+          "author": {
+            "title": "Author",
+            "description": "Who wrote it. Default empty.",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "description": "The text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId",
+          "at",
+          "text"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ]
+}

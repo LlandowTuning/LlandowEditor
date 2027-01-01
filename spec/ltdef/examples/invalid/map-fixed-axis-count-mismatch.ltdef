@@ -1,0 +1,33 @@
+{
+  "format": "ltdef",
+  "formatVersion": {
+    "major": 1,
+    "minor": 2
+  },
+  "definition": {
+    "name": "Invalid example"
+  },
+  "target": {
+    "length": 1024
+  },
+  "maps": [
+    {
+      "mapId": "map1",
+      "name": "Map one",
+      "address": 16,
+      "columns": 4,
+      "rows": 1,
+      "storage": "u8",
+      "factor": 1,
+      "xAxis": {
+        "source": {
+          "kind": "fixed",
+          "values": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

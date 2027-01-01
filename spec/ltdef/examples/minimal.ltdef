@@ -1,0 +1,13 @@
+{
+  "format": "ltdef",
+  "formatVersion": {
+    "major": 1,
+    "minor": 2
+  },
+  "definition": {
+    "name": "Minimal"
+  },
+  "target": {
+    "length": 1024
+  }
+}

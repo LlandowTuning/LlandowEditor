@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:journal-record:1",
+  "title": "Journal record line",
+  "description": "The JSON text of a record line of working/journal (before the space and check value).",
+  "type": "object",
+  "properties": {
+    "seq": {
+      "title": "Seq",
+      "description": "A counter, 1 for the first record, normally one more each time. A writer appending to a journal continues from the last seq read plus one.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+    },
+    "elementId": {
+      "title": "Element id",
+      "description": "The element changed.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "offset": {
+      "title": "Offset",
+      "description": "The element offset of the first byte changed.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+    },
+    "before": {
+      "title": "Before",
+      "description": "The bytes there before, as hexadecimal digits (even length, either case, no spaces). MUST be as long as after.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/hexBytes"
+    },
+    "after": {
+      "title": "After",
+      "description": "The bytes there after, as hexadecimal digits.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/hexBytes"
+    }
+  },
+  "required": [
+    "seq",
+    "elementId",
+    "offset",
+    "before",
+    "after"
+  ]
+}

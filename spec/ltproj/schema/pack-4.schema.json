@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:pack:4",
+  "title": "Project map pack",
+  "$ref": "urn:llandoweditor:spec:ltproj:pack-model:1",
+  "properties": {
+    "schemaVersion": {
+      "const": 4
+    }
+  }
+}

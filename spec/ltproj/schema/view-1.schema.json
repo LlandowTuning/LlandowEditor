@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:view:1",
+  "title": "view.json",
+  "description": "How the user last looked at the files: the hex view's settings. Every key is optional; a file that cannot be read is ignored.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "dataMode": {
+      "title": "Data mode",
+      "description": "The storage type the hex view reads. Default u8.",
+      "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/storage"
+    },
+    "hiLo": {
+      "title": "Hi lo",
+      "description": "High byte first. Default true.",
+      "type": "boolean"
+    },
+    "signed": {
+      "title": "Signed",
+      "description": "Signed numbers. Default false.",
+      "type": "boolean"
+    },
+    "base": {
+      "title": "Base",
+      "description": "The number base shown: hex or dec. Default hex.",
+      "type": "string"
+    },
+    "factor": {
+      "title": "Factor",
+      "description": "Factor of the view's conversion. Default 1.",
+      "type": "number"
+    },
+    "offset": {
+      "title": "Offset",
+      "description": "Offset of the view's conversion. Default 0.",
+      "type": "number"
+    },
+    "precision": {
+      "title": "Precision",
+      "description": "Digits after the point; null for automatic.",
+      "anyOf": [
+        {
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u8"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unit": {
+      "title": "Unit",
+      "description": "The view's unit. Default empty.",
+      "type": "string"
+    },
+    "ignoreFactor": {
+      "title": "Ignore factor",
+      "description": "Show raw numbers. Default false.",
+      "type": "boolean"
+    },
+    "columns": {
+      "title": "Columns",
+      "description": "Bytes or words per row. Default 16.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+    },
+    "rightPane": {
+      "title": "Right pane",
+      "description": "What the right pane shows (ascii). Default ascii.",
+      "type": "string"
+    },
+    "plot": {
+      "title": "Plot",
+      "description": "Whether the plot is shown. Default true.",
+      "type": "boolean"
+    },
+    "plotFit": {
+      "title": "Plot fit",
+      "description": "Whether the plot fits the data. Default false.",
+      "type": "boolean"
+    },
+    "mapList": {
+      "title": "Map list",
+      "description": "Whether the map list is shown. Default true.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ]
+}

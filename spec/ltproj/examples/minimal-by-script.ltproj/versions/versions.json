@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "originalVersionId": "original",
+  "originalHistory": [],
+  "workingBaseVersionId": "edited",
+  "versions": [
+    {
+      "versionId": "original",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-12T09:00:00Z",
+      "elements": {
+        "main": {
+          "length": 128,
+          "sha256": "0aedd4856f8eba0963627336ad5144a9a7dbe12498e6066f0165fc97d8ddee4c"
+        }
+      }
+    },
+    {
+      "versionId": "edited",
+      "parentId": "original",
+      "name": "Edited",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-12T09:00:00Z",
+      "elements": {
+        "main": {
+          "length": 128,
+          "sha256": "19d6629a09311f063066b2adb477995a7f6268a351d24ca747d6cb0f900b0694"
+        }
+      }
+    }
+  ]
+}

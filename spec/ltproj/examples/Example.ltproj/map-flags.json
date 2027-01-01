@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "flags": [
+    {
+      "packId": "example-maps",
+      "mapId": "boost-target",
+      "flag": "done"
+    },
+    {
+      "packId": "example-maps",
+      "mapId": "injection-limit",
+      "flag": "toCheck"
+    }
+  ]
+}

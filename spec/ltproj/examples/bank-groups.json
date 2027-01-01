@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    {
+      "name": "Torque limit banks",
+      "source": ["example-maps", "torque-limit-bank-1"],
+      "targets": [
+        ["example-maps", "torque-limit-bank-2"],
+        ["example-maps", "torque-limit-bank-3"]
+      ],
+      "keepInStep": true
+    },
+    {
+      "name": "Boost request banks",
+      "source": ["example-maps", "boost-request-bank-1"],
+      "targets": [["example-maps", "boost-request-bank-2"]],
+      "keepInStep": false
+    }
+  ]
+}

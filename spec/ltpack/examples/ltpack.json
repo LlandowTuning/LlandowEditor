@@ -1,0 +1,65 @@
+{
+  "format": "ltpack",
+  "formatVersion": 1,
+  "writtenBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.12"
+  },
+  "createdAt": "2026-12-31T18:04:11Z",
+  "projectName": "Example",
+  "projectFolder": "Example.ltproj",
+  "leftOut": {
+    "attachments": 0,
+    "versions": 0
+  },
+  "files": [
+    {
+      "path": "bookmarks.json",
+      "sha256": "11a8268ef5bae6ca7a0eeff75f0a2a7e7c701386069455e97b7387b81099f2cc"
+    },
+    {
+      "path": "comments.json",
+      "sha256": "f48321d13cd1ac1ea21ad83f447eb149344db4142dda3edfb209bf5602d04512"
+    },
+    {
+      "path": "elements/flash.bin",
+      "sha256": "c28774affa92f50d51a0c4b0b59beb3c06c3c1412d3378ead53f0b9e1990da9c"
+    },
+    {
+      "path": "map-flags.json",
+      "sha256": "52d7d2d04f05d3f71441461e70fdccc248c76b2c7c61602613834d3986d50227"
+    },
+    {
+      "path": "packs/example-maps.json",
+      "sha256": "5e04d990a081962c41a80a65c4f4829f6d3f49766cabc2117ca0861fd4a70496"
+    },
+    {
+      "path": "packs/packs.json",
+      "sha256": "e6a20970596fcbee78fba3a9ed350c53bd9d9ab03e8d44a8c76b5d7a846e0da2"
+    },
+    {
+      "path": "project.json",
+      "sha256": "a08aaae84632b6e9751a1ff06b9d0dc9e64a744b3064446e1550151a00f54076"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "bd82d27ae96ad6c164ff3efc3ba8866a711c76ae74071b9b8d9afb2ff2d21a30"
+    },
+    {
+      "path": "versions/stage1/flash.ltv",
+      "sha256": "192945d00c46bb93e491da9d6e4491e6d81d1aeae2976f95c2e2c738822cae5e"
+    },
+    {
+      "path": "versions/versions.json",
+      "sha256": "b4139c5d2d8a4edf1b439e9643e066f8fb2c41bcd03aad43d92fd8d3f0a3e4d5"
+    },
+    {
+      "path": "view.json",
+      "sha256": "e3a164bdaafb66cdb736c1dddcc925fbdb2ac86be7c8d14ca2bab3d38c72b556"
+    },
+    {
+      "path": "working/journal",
+      "sha256": "143aac0e2ad954e3822170c32af94771bff036fc7a4e0a07ccd6384eec725a5b"
+    }
+  ]
+}

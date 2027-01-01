@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:run-links:1",
+  "title": "ltdyno-links.json",
+  "description": "References to power runs held elsewhere, each tied to a saved binary. No samples or access details are stored.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "projectId": {
+      "title": "Project id",
+      "description": "MUST be the projectId of project.json.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "links": {
+      "title": "Links",
+      "description": "The links. No two name the same run id, in any case of letters.",
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "title": "Run link",
+        "description": "One power run and the saved binary it was made with.",
+        "type": "object",
+        "properties": {
+          "run": {
+            "title": "Run",
+            "description": "The run, as the history provider described it.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "title": "Run id",
+                "description": "A GUID in the form with hyphens; not all zeros.",
+                "type": "string",
+                "pattern": "^(?!0{8}-0{4}-0{4}-0{4}-0{12}$)[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              },
+              "name": {
+                "title": "Name",
+                "description": "The name shown; it can change without the run changing. Not blank, no control character, at most 1024 bytes.",
+                "type": "string",
+                "maxLength": 1024,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f]*$"
+              },
+              "startedUtcMs": {
+                "title": "Started",
+                "description": "When the run started, in milliseconds since 1970-01-01T00:00:00Z.",
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "fingerprint": {
+                "title": "Fingerprint",
+                "description": "SHA-256 of the run, supplied by the history provider; either case.",
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{64}$"
+              }
+            },
+            "required": ["id", "name", "startedUtcMs", "fingerprint"],
+            "additionalProperties": false
+          },
+          "versionId": {
+            "title": "Version id",
+            "description": "The version tested.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "elementId": {
+            "title": "Element id",
+            "description": "The element tested.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "binarySha256": {
+            "title": "Binary sha256",
+            "description": "SHA-256 of that element's bytes in that version.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          }
+        },
+        "required": ["run", "versionId", "elementId", "binarySha256"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "projectId", "links"],
+  "additionalProperties": false
+}

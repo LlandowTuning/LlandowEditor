@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/crabnebula-dev/cargo-packager/main/crates/packager/schema.json",
+  "name": "llandoweditor",
+  "productName": "LlandowEditor",
+  "version": "0.0.0",
+  "identifier": "wales.tuning.llandoweditor",
+  "description": "ECU calibration editor: hex and map editing by address and structure.",
+  "homepage": "https://tuning.wales/",
+  "publisher": "tuning.wales",
+  "authors": ["tuning.wales"],
+  "copyright": "Copyright Llandow Tuning. Licensed under the GNU AGPL v3.",
+  "category": "DeveloperTool",
+  "binariesDir": "target/release",
+  "outDir": "target/packages",
+  "binaries": [{ "path": "llandoweditor", "main": true }, { "path": "llandowanalyser", "main": false }, { "path": "llandoweditor-mcp", "main": false }],
+  "icons": [
+    "packaging/icons/icon-32.png",
+    "packaging/icons/icon-64.png",
+    "packaging/icons/icon-128.png",
+    "packaging/icons/icon-256.png",
+    "packaging/icons/icon-512.png"
+  ],
+  "resources": ["LICENSE", "LICENSING.md", "NAME-AND-ATTRIBUTION.md", "PLUGIN-EXCEPTION.md", "THIRD-PARTY-NOTICES.md", "packaging/fonts/lt-icons-LICENSE.txt"],
+  "windows": {
+    "digestAlgorithm": "sha256",
+    "timestampUrl": "http://timestamp.digicert.com",
+    "allowDowngrades": false
+  },
+  "macos": {
+    "minimumSystemVersion": "11.0"
+  },
+  "deb": {
+    "section": "devel",
+    "depends": [
+      "libc6",
+      "libxkbcommon0",
+      "libxkbcommon-x11-0",
+      "libwayland-client0",
+      "libx11-6",
+      "libxcursor1",
+      "libxrandr2",
+      "libxi6",
+      "libvulkan1 | libgl1",
+      "xdg-utils"
+    ]
+  },
+  "appimage": {}
+}

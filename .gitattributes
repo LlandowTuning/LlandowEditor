@@ -1,0 +1,15 @@
+# Do not let git change a single byte of any file: fixtures (images, journals
+# with per-line checksums, JSON with recorded hashes) are byte-exact. Source and
+# prose files are LF, checked by .github/scripts/check-line-endings.sh rather
+# than converted by git. Folders that need more say so in their own
+# .gitattributes.
+* -text
+
+# Binary files: never diffed or merged as text.
+*.bin binary
+*.ltv binary
+*.png binary
+*.ttf binary
+*.wasm binary
+*.pfx binary
+*.p12 binary

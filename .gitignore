@@ -1,0 +1,26 @@
+# Build output (the root workspace, the plugin examples' workspace, the fuzz crate).
+target/
+*.bench.json
+
+# Local scratch and editor files.
+__pycache__/
+/samples/target
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Never commit signing material or local environment files.
+*.pfx
+*.p12
+*.p8
+*.pem
+*.key
+*.dpapi
+.env
+.env.*
+
+# Local probes and inspection output.
+**/*_resync_[0-9]*.rs
+.gitleaksignore

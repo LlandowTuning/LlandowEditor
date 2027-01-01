@@ -1,0 +1,29 @@
+{
+  "format": "ltdef",
+  "formatVersion": {
+    "major": 1,
+    "minor": 2
+  },
+  "definition": {
+    "name": "Invalid example"
+  },
+  "target": {
+    "length": 1024
+  },
+  "memory": {
+    "regions": [
+      {
+        "name": "A",
+        "fileOffset": 0,
+        "cpuAddress": 2147483648,
+        "length": 512
+      },
+      {
+        "name": "B",
+        "fileOffset": 256,
+        "cpuAddress": 2147549184,
+        "length": 512
+      }
+    ]
+  }
+}

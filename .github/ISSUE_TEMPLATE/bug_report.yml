@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug.
+
+        **Do not attach customer files or real firmware.** ECU files may be
+        copyrighted or belong to someone else. If a file is needed to show the
+        problem, say which kind of file it is and we will find a way; a crafted
+        or synthetic file is best. Report security problems privately, see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Help > About shows it, or give the commit you built."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux (X11), Linux (Wayland), Other]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "Exactly what you did, in order."
+      placeholder: "1. Open ...\n2. Click ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: "File type and size (not the file), screenshots without customer details, the crash log if the program wrote one."

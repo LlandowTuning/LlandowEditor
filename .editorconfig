@@ -1,0 +1,12 @@
+# Source and prose files use LF line endings; .github/scripts/check-line-endings.sh
+# checks it. Windows scripts keep CRLF. Fixtures and examples are left alone.
+root = true
+
+[*.{rs,toml,lock,md,py,sh,yml,yaml,txt}]
+end_of_line = lf
+
+[{.gitignore,.gitattributes,.editorconfig,.git-blame-ignore-revs,LICENSE}]
+end_of_line = lf
+
+[*.{bat,cmd,ps1}]
+end_of_line = crlf

@@ -1,0 +1,19 @@
+# The example plugins. They build for WebAssembly only, so they are a small
+# workspace of their own, outside the main one:
+#
+#   cargo build --release --target wasm32-unknown-unknown --manifest-path crates/le-ext-sdk/examples/Cargo.toml
+#
+# Each example folder holds its plugin.toml; copy it and the built .wasm
+# (target/wasm32-unknown-unknown/release/<name>.wasm) into one folder in your
+# plugins folder. le-ext's tests do this themselves.
+
+[workspace]
+resolver = "3"
+members = ["ff-runs", "map-percent", "sum16-checksum", "hexdump-import", "account-demo", "reversed-rows", "byte-tools", "tuner-account", "map-finder"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+codegen-units = 1
+strip = true

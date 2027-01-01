@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "projectId": "11af7d520c924071ac97dab2d8c51116",
+  "name": "Schema 1 fixture",
+  "createdAt": "2026-12-10T19:48:20Z",
+  "createdBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.1"
+  },
+  "writtenBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.1"
+  },
+  "elements": [
+    {
+      "elementId": "29be8ad4bcdb448e8e98479e7d0abb27",
+      "name": "Flash",
+      "length": 2048,
+      "sha256": "071f421ce5020e4c9da155287363a281e4865e786cbbc4489a6bbeaa69ab7a51",
+      "regions": [
+        {
+          "regionId": "7718f96d2f1c43cdbabb14cfdc4ae6b2",
+          "kind": "Flash",
+          "start": 0,
+          "length": 2048,
+          "backing": {
+            "type": "image",
+            "offset": 0
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "engineCode": "S1",
+    "make": "Fixture"
+  },
+  "settings": {}
+}

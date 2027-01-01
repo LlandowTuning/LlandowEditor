@@ -1,0 +1,38 @@
+id = "byte-tools"
+name = "Byte tools"
+version = "1.0.0"
+interface = 1
+revision = 6
+wasm = "byte_tools.wasm"
+author = "LlandowEditor examples"
+description = "Count zero bytes, check byte frequencies and find repeated values in a file or selection. Results appear in the plugin console."
+capabilities = ["image.read", "log"]
+
+[[commands]]
+id = "count-zeros"
+title = "Count zeros"
+description = "Count 0x00 bytes and show the percentage of the analysed bytes."
+
+[[commands]]
+id = "common-bytes"
+title = "Common bytes"
+description = "List the five most frequent byte values and their counts."
+
+[[commands]]
+id = "longest-run"
+title = "Longest run"
+description = "Find the longest sequence of identical bytes and show its file offset."
+
+[ribbon]
+title = "Byte tools"
+
+[[ribbon.groups]]
+title = "Frequency"
+commands = [
+    { command = "count-zeros", icon = "calculator" },
+    { command = "common-bytes", icon = "chart" },
+]
+
+[[ribbon.groups]]
+title = "Patterns"
+commands = [{ command = "longest-run", icon = "find" }]

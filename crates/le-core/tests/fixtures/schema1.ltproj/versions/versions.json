@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "originalVersionId": "7b77a09638be450a9f73a2b0c7d563fe",
+  "originalHistory": [
+    {
+      "at": "2026-12-10T19:48:20Z",
+      "previousVersionId": null,
+      "versionId": "7b77a09638be450a9f73a2b0c7d563fe"
+    }
+  ],
+  "workingBaseVersionId": "102db635f14a41c9a3800bd6574af330",
+  "versions": [
+    {
+      "versionId": "7b77a09638be450a9f73a2b0c7d563fe",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-10T19:48:20Z",
+      "elements": {
+        "29be8ad4bcdb448e8e98479e7d0abb27": {
+          "length": 2048,
+          "sha256": "071f421ce5020e4c9da155287363a281e4865e786cbbc4489a6bbeaa69ab7a51"
+        }
+      }
+    },
+    {
+      "versionId": "102db635f14a41c9a3800bd6574af330",
+      "parentId": "7b77a09638be450a9f73a2b0c7d563fe",
+      "name": "Stage 1",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-10T19:48:20Z",
+      "elements": {
+        "29be8ad4bcdb448e8e98479e7d0abb27": {
+          "length": 2048,
+          "sha256": "22bebc362aaf18c5f1361163129ee3de93077c5df131b1d88b44f8edc99c9045"
+        }
+      }
+    }
+  ]
+}

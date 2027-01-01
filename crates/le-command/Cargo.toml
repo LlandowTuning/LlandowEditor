@@ -1,0 +1,16 @@
+[package]
+name = "le-command"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+le-core = { path = "../le-core" }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"

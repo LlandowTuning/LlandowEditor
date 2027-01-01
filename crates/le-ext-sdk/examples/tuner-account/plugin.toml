@@ -1,0 +1,21 @@
+id = "tuner-account"
+name = "extension Tuner account"
+version = "1.0.0"
+interface = 1
+revision = 6
+wasm = "tuner_account.wasm"
+author = "LlandowEditor examples"
+description = "Sign in through a browser and find private plugins available to your account. This example uses a placeholder service."
+capabilities = ["net", "log"]
+hosts = ["tuner.example.com"]
+
+[account]
+title = "Example Tuning"
+mode = "browser"
+status = true
+delivery = true
+
+[[commands]]
+id = "whoami"
+title = "Show signed-in account"
+description = "Show your account display name in the plugin console."

@@ -1,0 +1,66 @@
+[package]
+name = "le-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "llandoweditor"
+path = "src/main.rs"
+
+[features]
+# Separate pending online work from normal editor runs.
+test-services = []
+# Development and measurement tools: the scripted benchmark, a test crash, and
+# running with no extensions (--ungated). Never enabled in a build that is
+# given to users.
+dev-tools = ["ureq/native-certs"]
+# Tests that draw the app to an image (they need a graphics adapter):
+# cargo test -p le-app --features render-tests render_
+render-tests = ["egui_kittest/wgpu", "egui_kittest/snapshot"]
+
+[dependencies]
+le-ui = { path = "../le-ui" }
+ureq = "2"
+sha2 = "0.10"
+hex = "0.4"
+memchr = "2"
+ring = "0.17"
+semver = "1"
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+# Reading a ZIP the user opens (already in the tree through le-telemetry and le-ext).
+crc32fast = "1"
+flate2 = "1"
+le-core = { path = "../le-core" }
+le-files = { path = "../le-files" }
+le-command = { path = "../le-command" }
+le-mcp = { path = "../le-mcp" }
+le-telemetry = { path = "../le-telemetry" }
+le-analyser = { path = "../le-analyser" }
+le-services = { path = "../le-services" }
+le-ext = { path = "../le-ext" }
+# glow: the OpenGL renderer, for graphics cards with no Direct3D 12 (see graphics.rs).
+eframe = { version = "0.38", features = ["glow"] }
+rfd = "0.18.0"
+egui_extras = "0.38"
+# Reuse the editor's bundled typeface and parser in offline PDF reports.
+epaint_default_fonts = "0.38"
+ttf-parser = "0.25"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+libloading = "0.8.9"
+# Keep the shared UI type IDs identical across native Windows builds.
+num-traits = { version = "0.2", features = ["i128"] }
+# Shortcuts and the Installed apps entry of the installed editor, and the system's print command for a PDF.
+# The renderer already links this crate.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+base64 = "0.22"
+egui_kittest = "0.38"
+le-services = { path = "../le-services", features = ["test-util"] }
+wat = "1"

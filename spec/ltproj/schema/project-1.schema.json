@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:project:1",
+  "title": "project.json",
+  "description": "The project manifest: identity, files (elements) and their regions. Written last, so its presence means the project is complete.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "clientRecordId": {
+      "description": "Stable link to a client record in the library directory.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "projectId": {
+      "title": "Project id",
+      "description": "The project's identifier.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "name": {
+      "title": "Name",
+      "description": "The project's name.",
+      "type": "string"
+    },
+    "createdAt": {
+      "title": "Created at",
+      "description": "When the project was created.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+    },
+    "createdBy": {
+      "title": "Created by",
+      "description": "The program that created the project. Never changes.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/writtenBy"
+    },
+    "writtenBy": {
+      "title": "Written by",
+      "description": "The program that last wrote this file.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/writtenBy"
+    },
+    "elements": {
+      "title": "Elements",
+      "description": "The files of the project, at least one. Each is a binary image the project keeps versions of.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "title": "Element",
+        "description": "One file of the project.",
+        "type": "object",
+        "properties": {
+          "elementId": {
+            "title": "Element id",
+            "description": "The element's identifier, unique in the project.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "name": {
+            "title": "Name",
+            "description": "The element's name, for example Flash.",
+            "type": "string"
+          },
+          "length": {
+            "title": "Length",
+            "description": "The element's length in bytes, 1 to 67108864. Every version of the element has this length.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 67108864
+          },
+          "sha256": {
+            "title": "Sha256",
+            "description": "SHA-256 of the element as first imported (the bytes of elements/<elementId>.bin).",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          },
+          "regions": {
+            "title": "Regions",
+            "description": "Parts of the element's address space. Regions MUST NOT overlap in start..start+length. May be empty.",
+            "type": "array",
+            "items": {
+              "title": "Region",
+              "description": "One region.",
+              "type": "object",
+              "properties": {
+                "regionId": {
+                  "title": "Region id",
+                  "description": "The region's identifier.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+                },
+                "kind": {
+                  "title": "Kind",
+                  "description": "What the region is.",
+                  "enum": [
+                    "Flash",
+                    "Calibration",
+                    "Code",
+                    "Ram",
+                    "CalRam",
+                    "Eeprom",
+                    "CpuInternal",
+                    "Io",
+                    "Other"
+                  ]
+                },
+                "start": {
+                  "title": "Start",
+                  "description": "The logical address of the region's first byte.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                },
+                "length": {
+                  "title": "Length",
+                  "description": "The region's length in bytes, at least 1; start + length MUST NOT overflow 64 bits.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 18446744073709551615
+                },
+                "backing": {
+                  "title": "Backing",
+                  "description": "Whether the region's bytes are in the element: {\"type\":\"image\",\"offset\":N} or {\"type\":\"none\"}. An image-backed region MUST lie inside the element (offset + length <= element length).",
+                  "oneOf": [
+                    {
+                      "title": "Image backing",
+                      "description": "Bytes in the element.",
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "title": "Type",
+                          "const": "image",
+                          "description": "Constant image."
+                        },
+                        "offset": {
+                          "title": "Offset",
+                          "description": "The element offset of the region's first byte.",
+                          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "offset"
+                      ]
+                    },
+                    {
+                      "title": "No backing",
+                      "description": "No bytes.",
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "title": "Type",
+                          "const": "none",
+                          "description": "Constant none."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "regionId",
+                "kind",
+                "start",
+                "length",
+                "backing"
+              ]
+            }
+          }
+        },
+        "required": [
+          "elementId",
+          "name",
+          "length",
+          "sha256",
+          "regions"
+        ]
+      }
+    },
+    "cpuProfile": {
+      "title": "CPU profile",
+      "description": "The processor, when known.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "The processor's name.",
+          "type": "string"
+        },
+        "pointerWidth": {
+          "title": "Pointer width",
+          "description": "Pointer width in bits.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u8"
+        },
+        "byteOrder": {
+          "title": "Byte order",
+          "description": "The processor's byte order.",
+          "enum": [
+            "big",
+            "little"
+          ]
+        },
+        "source": {
+          "title": "Source",
+          "description": "Who said so: the user or identification.",
+          "enum": [
+            "user",
+            "identification"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "pointerWidth",
+        "byteOrder",
+        "source"
+      ]
+    },
+    "properties": {
+      "title": "Properties",
+      "description": "Free text properties (make, model, notes and so on), name to value. Default empty.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Free settings, name to any JSON value. Default empty.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "name",
+    "createdAt",
+    "createdBy",
+    "writtenBy",
+    "elements"
+  ]
+}

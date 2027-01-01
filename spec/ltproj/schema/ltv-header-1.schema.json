@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:ltv-header:1",
+  "title": "Version file (.ltv) JSON header",
+  "description": "The JSON header of a .ltv file (after the 8-byte magic and the 4-byte header length).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "writtenBy": {
+      "title": "Written by",
+      "description": "The program that wrote the file.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/writtenBy"
+    },
+    "versionId": {
+      "title": "Version id",
+      "description": "The version this file belongs to; MUST equal the folder name.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "elementId": {
+      "title": "Element id",
+      "description": "The element; MUST equal the file name without .ltv.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "kind": {
+      "title": "Kind",
+      "description": "full: the body is the bytes. delta: the body is changes against baseVersionId.",
+      "enum": [
+        "full",
+        "delta"
+      ]
+    },
+    "baseVersionId": {
+      "title": "Base version id",
+      "description": "delta only: the version the changes apply to.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "length": {
+      "title": "Length",
+      "description": "The length of the rebuilt bytes; equals the manifest's length for the element.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "description": "SHA-256 of the rebuilt bytes.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+    },
+    "ranges": {
+      "title": "Ranges",
+      "description": "delta only: the number of change records in the body. Default 0.",
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "writtenBy",
+    "versionId",
+    "elementId",
+    "kind",
+    "length",
+    "sha256"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "delta"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "baseVersionId",
+          "ranges"
+        ]
+      }
+    }
+  ]
+}

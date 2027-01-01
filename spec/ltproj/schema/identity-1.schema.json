@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:identity:1",
+  "title": "identity.json",
+  "description": "What identification found about the first file. The result is kept as received.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "obtainedAt": {
+      "title": "Obtained at",
+      "description": "When the answer was obtained.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+    },
+    "source": {
+      "title": "Source",
+      "description": "Where the answer came from, for example a service name. For an answer from a plugin or extension: local identification by, then the provider; the answer then names the provider, its confidence and notes under result.local.",
+      "type": "string"
+    },
+    "elementId": {
+      "title": "Element id",
+      "description": "The element identified.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "result": {
+      "title": "Result",
+      "description": "The answer, any JSON value. Readers use the part they know."
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ]
+}

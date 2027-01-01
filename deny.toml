@@ -1,0 +1,88 @@
+# cargo-deny policy: https://embarkstudios.github.io/cargo-deny/
+#
+# LlandowEditor is shipped under the AGPL-3.0-only, so everything it is built
+# from must be under a licence that can be combined with it. The list below is
+# the same as ALLOW in tools/third_party_licences.py, which writes
+# THIRD-PARTY-NOTICES.md from the same dependency tree; change both together.
+#
+# Run it with: cargo deny --workspace check   (needs `cargo install cargo-deny`)
+# CI runs it as the "Dependency licences and advisories" job.
+
+[graph]
+# The default feature set of the whole workspace on every platform; the
+# platform-specific crates (windows-*, objc2-*, ...) are part of what is shipped.
+all-features = false
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "MPL-2.0",
+    "CC0-1.0",
+    "BSL-1.0",
+    "OFL-1.1",
+    "0BSD",
+    "Unlicense",
+]
+confidence-threshold = 0.9
+# LlandowEditor's own crates are unpublished (`publish = false`); their
+# licences (AGPL-3.0-only, MIT for le-ext-sdk) are decided in LICENSING.md.
+private = { ignore = true }
+# One package, one extra licence, with the reason.
+exceptions = [
+    # egui's default fonts: Ubuntu-Light is under the Ubuntu Font Licence 1.0, a
+    # free licence for font data that is not on the list above. The fonts are
+    # embedded as data, not linked as code. If this is not wanted, build egui
+    # without its `default_fonts` feature and ship other fonts.
+    { allow = ["Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
+    # The list of web certificate authorities (Mozilla's, as packaged for
+    # rustls) that HTTPS connections are verified against. It is data, under
+    # the Community Data License Agreement, Permissive 2.0: a permissive
+    # licence for data that is not on the list above because it is not a
+    # software licence.
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
+]
+
+[advisories]
+version = 2
+# A known security advisory (vulnerability) always fails CI. An unmaintained
+# crate only counts when a workspace crate depends on it directly (a transitive
+# one is not ours to fix), and a yanked version is only a warning.
+yanked = "warn"
+unmaintained = "workspace"
+# The one place to accept an advisory on purpose. Each entry needs a comment
+# with the reason it does not apply and when to look at it again, e.g.
+#   "RUSTSEC-0000-0000", # not reachable: we never call X; revisit when Y updates
+ignore = [
+    # ttf-parser is unmaintained. It reads only the Ubuntu Light font built into
+    # the editor to lay out PDF reports, never a file from outside. Revisit when
+    # the PDF report moves to another font reader (the advisory suggests skrifa).
+    "RUSTSEC-2026-0192",
+    # quick-xml 0.37 (through falcon_mdf, the MDF log reader): a crafted XML
+    # block can cost a lot of time or memory. It is reached only when the user
+    # imports an MDF log file themselves, and the worst case is that the import
+    # hangs or the Analyser closes. falcon_mdf 0.7.2 is the newest release and
+    # still needs quick-xml 0.37; remove both entries when it moves on.
+    "RUSTSEC-2026-0194",
+    "RUSTSEC-2026-0195",
+]
+
+[bans]
+# Several versions of a crate in one build are common in a GUI stack; warn only.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/llandowtuning/ltn-protocol.git"]

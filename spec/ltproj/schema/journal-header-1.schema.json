@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:journal-header:1",
+  "title": "Journal header line",
+  "description": "The JSON text of the first line of working/journal (before the space and check value).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "baseVersionId": {
+      "title": "Base version id",
+      "description": "The version the journal's changes apply to; MUST equal workingBaseVersionId in versions.json.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "baseVersionId"
+  ]
+}

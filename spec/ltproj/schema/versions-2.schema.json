@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:versions:2",
+  "title": "versions/versions.json",
+  "description": "The version tree: every saved state of the project's files, each as a hash per element.",
+  "type": "object",
+  "$defs": {
+    "u32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "byte": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "fileLayout": {
+      "description": "Addresses and record metadata for one text-format import.",
+      "type": "object",
+      "required": [
+        "baseAddress",
+        "blocks",
+        "fill",
+        "recordSize",
+        "lineEnding",
+        "info"
+      ],
+      "properties": {
+        "baseAddress": {
+          "$ref": "#/$defs/u32"
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "start",
+              "len"
+            ],
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/u32"
+              },
+              "len": {
+                "$ref": "#/$defs/u32",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "fill": {
+          "$ref": "#/$defs/byte"
+        },
+        "recordSize": {
+          "$ref": "#/$defs/byte"
+        },
+        "lineEnding": {
+          "enum": [
+            "crLf",
+            "lf"
+          ]
+        },
+        "info": {
+          "type": "object",
+          "required": [
+            "format",
+            "info"
+          ],
+          "properties": {
+            "format": {
+              "enum": [
+                "intelHex",
+                "sRecord"
+              ]
+            },
+            "info": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "partSource": {
+      "title": "Part source",
+      "description": "The base or one part of a version built from parts, as it was at the last build.",
+      "type": "object",
+      "required": [
+        "versionId"
+      ],
+      "properties": {
+        "versionId": {
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "description": "The version's name at the last build.",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Hashes",
+          "description": "SHA-256 by elementId of the version's bytes at the last build.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "description": "The schema number of this file.",
+      "const": 2
+    },
+    "originalVersionId": {
+      "title": "Original version id",
+      "description": "The version that counts as the original. A version in versions.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "originalHistory": {
+      "title": "Original history",
+      "description": "Earlier choices of the original, oldest first. Default empty.",
+      "type": "array",
+      "items": {
+        "title": "Original move",
+        "description": "One move of the original marker.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "title": "At",
+            "description": "When it moved.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+          },
+          "previousVersionId": {
+            "title": "Previous version id",
+            "description": "The version that was the original before, or null.",
+            "anyOf": [
+              {
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versionId": {
+            "title": "Version id",
+            "description": "The version that became the original.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          }
+        },
+        "required": [
+          "at",
+          "previousVersionId",
+          "versionId"
+        ]
+      }
+    },
+    "workingBaseVersionId": {
+      "title": "Working base version id",
+      "description": "The version the working copy (the journal) is based on. A version in versions.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "versions": {
+      "title": "Versions",
+      "description": "The versions. Exactly one has parentId null (the first import). Every parentId names another version. Version identifiers are unique.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "title": "Version",
+        "description": "One version.",
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "title": "Version id",
+            "description": "The version's identifier.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "parentId": {
+            "title": "Parent id",
+            "description": "The parent version, or null for the first import.",
+            "anyOf": [
+              {
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "importPath": {
+            "title": "Import path",
+            "description": "Optional display text recording the original file selected for this import. Never read the file to rebuild a version.",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "description": "The version's name.",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "description": "Free text. Default empty.",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "description": "A state label kept for the user (for example a stage). Free text, default empty.",
+            "type": "string"
+          },
+          "displayRoot": {
+            "title": "Show at top level",
+            "description": "Show this version at the top level while keeping its storage parent.",
+            "type": "boolean",
+            "default": false
+          },
+          "sourceChangedAt": {
+            "title": "Changed in source",
+            "description": "Last modification time of the version in the source project.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+          },
+          "builtFromParts": {
+            "title": "Built from parts",
+            "description": "Optional. The image of this version is built from a base version and part versions of this project, and is built again only on request. The stored image stays authoritative. A program that does not know the key keeps it.",
+            "type": "object",
+            "required": [
+              "base",
+              "parts"
+            ],
+            "properties": {
+              "base": {
+                "$ref": "#/$defs/partSource"
+              },
+              "parts": {
+                "description": "The parts, in the order they are put together.",
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 16,
+                "items": {
+                  "$ref": "#/$defs/partSource"
+                }
+              },
+              "result": {
+                "title": "Hashes",
+                "description": "SHA-256 by elementId of the image the last build stored.",
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+                }
+              },
+              "builtAt": {
+                "description": "When the image was last built.",
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+              },
+              "choices": {
+                "description": "The decisions of the last build that were not the automatic ones.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "part",
+                    "elementId",
+                    "start",
+                    "end",
+                    "take",
+                    "seen"
+                  ],
+                  "properties": {
+                    "part": {
+                      "description": "The index in parts of the part being added.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 15
+                    },
+                    "elementId": {
+                      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+                    },
+                    "start": {
+                      "description": "First byte of the range.",
+                      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                    },
+                    "end": {
+                      "description": "The byte after the range.",
+                      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                    },
+                    "take": {
+                      "description": "A is the parts before, B the part being added.",
+                      "enum": [
+                        "A",
+                        "B",
+                        "Base"
+                      ]
+                    },
+                    "seen": {
+                      "description": "SHA-256 of the range's bytes in the base, in the result so far and in the part, one after another.",
+                      "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+                    },
+                    "mask": {
+                      "description": "Two hexadecimal digits per byte of the range, when the decision covers only some bits.",
+                      "type": "string",
+                      "pattern": "^([0-9a-f]{2})+$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "createdAt": {
+            "title": "Created at",
+            "description": "When the version was made.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+          },
+          "elements": {
+            "title": "Elements",
+            "description": "For every element of project.json, exactly one entry: its length (equal to the element's length) and the SHA-256 of its bytes in this version.",
+            "type": "object",
+            "additionalProperties": {
+              "title": "Element hash",
+              "description": "Length and hash of one element in one version.",
+              "type": "object",
+              "properties": {
+                "length": {
+                  "title": "Length",
+                  "description": "The length in bytes.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+                },
+                "sha256": {
+                  "title": "Sha256",
+                  "description": "SHA-256 of the bytes.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+                },
+                "fileLayout": {
+                  "$ref": "#/$defs/fileLayout"
+                }
+              },
+              "required": [
+                "length",
+                "sha256"
+              ]
+            }
+          }
+        },
+        "required": [
+          "versionId",
+          "parentId",
+          "name",
+          "createdAt",
+          "elements"
+        ]
+      }
+    },
+    "workingDrafts": {
+      "title": "Working drafts",
+      "description": "Independent working copies. Absent or empty means one, based on workingBaseVersionId, with its edits in working/journal. Otherwise every draft names a different saved version and a different journal, and one names workingBaseVersionId.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "versionId",
+          "journal"
+        ],
+        "properties": {
+          "versionId": {
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "journal": {
+            "description": "Plain file name inside working/.",
+            "type": "string",
+            "pattern": "^journal(-[0-9a-f]{32})?$"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "originalVersionId",
+    "workingBaseVersionId",
+    "versions"
+  ]
+}

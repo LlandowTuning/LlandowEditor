@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "originalVersionId": "original",
+  "originalHistory": [],
+  "workingBaseVersionId": "stage1",
+  "versions": [
+    {
+      "versionId": "original",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-31T09:00:00Z",
+      "elements": {
+        "main": {
+          "length": 16,
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      }
+    },
+    {
+      "versionId": "stage1",
+      "parentId": "original",
+      "name": "Stage 1",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-31T09:30:00Z",
+      "elements": {
+        "main": {
+          "length": 16,
+          "sha256": "d378682a69872e12c0740099ad8b6bf0ac381e5bc44b3c73162314aebdbec93b"
+        }
+      }
+    },
+    {
+      "versionId": "option",
+      "parentId": "original",
+      "name": "Option",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-31T10:00:00Z",
+      "elements": {
+        "main": {
+          "length": 16,
+          "sha256": "7741de7c46191ea1d2bb85e6384f5ee573a55aed80a888890ef0e89c6ee7c75c"
+        }
+      }
+    },
+    {
+      "versionId": "stage1-option",
+      "parentId": "original",
+      "name": "Stage 1 + Option",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-31T10:30:00Z",
+      "elements": {
+        "main": {
+          "length": 16,
+          "sha256": "ff60689923d20eb7fb0e8edc6021b58efb369ef1e4267c20174e37142444c65e"
+        }
+      },
+      "builtFromParts": {
+        "base": {
+          "versionId": "original",
+          "name": "Original",
+          "sha256": {
+            "main": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+          }
+        },
+        "parts": [
+          {
+            "versionId": "stage1",
+            "name": "Stage 1",
+            "sha256": {
+              "main": "d378682a69872e12c0740099ad8b6bf0ac381e5bc44b3c73162314aebdbec93b"
+            }
+          },
+          {
+            "versionId": "option",
+            "name": "Option",
+            "sha256": {
+              "main": "7741de7c46191ea1d2bb85e6384f5ee573a55aed80a888890ef0e89c6ee7c75c"
+            }
+          }
+        ],
+        "result": {
+          "main": "ff60689923d20eb7fb0e8edc6021b58efb369ef1e4267c20174e37142444c65e"
+        },
+        "builtAt": "2026-12-31T10:30:00Z",
+        "choices": [
+          {
+            "part": 1,
+            "elementId": "main",
+            "start": 4,
+            "end": 5,
+            "take": "B",
+            "seen": "c2d9363d4facf6614ad8fa9997b4f644c75ba31c3a5e711810bbb532a095765a"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[package]
+name = "le-analyser"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "llandowanalyser"
+path = "src/main.rs"
+
+[dependencies]
+sha2 = "0.10"
+le-files = { path = "../le-files" }
+le-ui = { path = "../le-ui" }
+le-telemetry = { path = "../le-telemetry" }
+le-log-import = { path = "../le-log-import" }
+le-ltn = { path = "../le-ltn" }
+eframe = { version = "0.38", features = ["glow"] }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+time = { version = "0.3", features = ["parsing"] }
+csv = "1"
+tempfile = "3"
+
+[features]
+render-tests = ["egui_kittest/wgpu", "egui_kittest/snapshot"]
+
+[dev-dependencies]
+le-telemetry = { path = "../le-telemetry", features = ["test-util"] }
+egui_kittest = "0.38"

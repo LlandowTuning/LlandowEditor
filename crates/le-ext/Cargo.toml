@@ -1,0 +1,50 @@
+[package]
+name = "le-ext"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The plugin host: user-authored WASM plugins on wasmtime (SPEC3 EXT-1, EXT-2, EXT-3, EXT-7, EXT-8, Appendix B)"
+
+# The host reaches the network only for a plugin that lists hosts and is granted `net` (S3), and the
+# operating system's credential store only for that plugin's own settings and session (S2, S4).
+# Plugins cannot access the editor's account credentials (EXT-7, EXT-8).
+[features]
+# Test seams: a host built over a scripted network (`Host::with_transport`), and a transport that
+# speaks plain HTTP to a 127.0.0.1 listener. Never enabled in a build given to users; a manifest or a
+# setting cannot reach them.
+test-net = []
+
+[dependencies]
+le-core = { path = "../le-core" }
+# The service contracts and the registry (no network, no credentials).
+le-services = { path = "../le-services" }
+wasmtime = { version = "51", default-features = false, features = ["cranelift", "runtime", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+semver = "1"
+crc32fast = "1"
+tempfile = "3"
+toml = "1"
+base64 = "0.22"
+rand = "0.10"
+# HTTPS uses rustls with the bundled web roots.
+ureq = "2"
+url = "2"
+
+# Without a platform feature keyring silently falls back to an in-memory mock.
+# Each supported target selects its operating system's credential store.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+keyring = { version = "3", features = ["async-secret-service", "crypto-rust", "async-io"] }
+
+[dev-dependencies]
+wat = "1"
+# The integration tests use the test seams.
+le-ext = { path = ".", features = ["test-net"] }

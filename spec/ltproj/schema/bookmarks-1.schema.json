@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:bookmarks:1",
+  "title": "bookmarks.json",
+  "description": "Ten numbered places in the files the user jumps to.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "bookmarks": {
+      "title": "Bookmarks",
+      "description": "The bookmarks. One that names no element, has a bad slot, or lies outside its element is dropped on reading. Default empty.",
+      "type": "array",
+      "items": {
+        "title": "Bookmark",
+        "description": "One bookmark.",
+        "type": "object",
+        "properties": {
+          "slot": {
+            "title": "Slot",
+            "description": "0 to 9.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "elementId": {
+            "title": "Element id",
+            "description": "The element.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "space": {
+            "title": "Space",
+            "description": "The address space; always file.",
+            "const": "file"
+          },
+          "offset": {
+            "title": "Offset",
+            "description": "The element offset; MUST be less than the element's length.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+          }
+        },
+        "required": [
+          "slot",
+          "elementId",
+          "space",
+          "offset"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ]
+}

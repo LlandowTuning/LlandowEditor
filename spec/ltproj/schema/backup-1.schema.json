@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:backup:1",
+  "title": "backup.json",
+  "description": "A record kept beside the backed-up files of a resize, so an interrupted change can be put back.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "writtenBy": {
+      "title": "Written by",
+      "description": "The program that made the backup.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/writtenBy"
+    },
+    "kind": {
+      "title": "Kind",
+      "description": "What made the backup: resize.",
+      "enum": [
+        "resize"
+      ]
+    },
+    "from": {
+      "title": "From",
+      "description": "The project format number before.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+    },
+    "to": {
+      "title": "To",
+      "description": "The project format number after.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+    },
+    "startedAt": {
+      "title": "Started at",
+      "description": "When it started.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+    },
+    "state": {
+      "title": "State",
+      "description": "Where the change stands.",
+      "enum": [
+        "applying",
+        "done",
+        "rolledBack",
+        "restoring",
+        "restored"
+      ]
+    },
+    "steps": {
+      "title": "Steps",
+      "description": "Human-readable steps.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "files": {
+      "title": "Files",
+      "description": "The files of the project this affects.",
+      "type": "array",
+      "items": {
+        "title": "Backup file",
+        "description": "One file.",
+        "type": "object",
+        "properties": {
+          "file": {
+            "title": "File",
+            "description": "A path inside the project, with / between parts. MUST NOT start with / or contain .. or a drive letter.",
+            "type": "string"
+          },
+          "change": {
+            "title": "Change",
+            "description": "What the change did to it.",
+            "enum": [
+              "changed",
+              "created",
+              "removed"
+            ]
+          },
+          "sha256": {
+            "title": "Sha256",
+            "description": "SHA-256 before the change; absent for a created file.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          },
+          "notes": {
+            "title": "Notes",
+            "description": "Free text. Default empty.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "readOnly": {
+            "title": "Read only",
+            "description": "The file was read-only on disk. Default false.",
+            "type": "boolean"
+          },
+          "newSha256": {
+            "title": "New sha256",
+            "description": "Resize only: SHA-256 after the change.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          }
+        },
+        "required": [
+          "file",
+          "change"
+        ]
+      }
+    },
+    "resize": {
+      "title": "Resize",
+      "description": "Resize only: what the resize did. Free-form.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "writtenBy",
+    "kind",
+    "from",
+    "to",
+    "startedAt",
+    "state",
+    "steps",
+    "files"
+  ]
+}

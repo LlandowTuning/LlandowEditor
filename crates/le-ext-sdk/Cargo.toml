@@ -1,0 +1,14 @@
+[package]
+name = "le-ext-sdk"
+# Keep this MIT crate usable when distributed without the editor workspace.
+version = "0.0.3"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Write LlandowEditor plugins in Rust: the guest side of extension interface 1"
+# examples/ holds the example plugins, a wasm32 workspace of their own.
+autoexamples = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

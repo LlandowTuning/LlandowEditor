@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "projectId": "11af7d520c924071ac97dab2d8c51116",
+  "name": "Schema 1 fixture",
+  "createdAt": "2026-12-10T19:48:20Z",
+  "modifiedAt": "2026-12-10T19:48:20Z",
+  "properties": {
+    "engineCode": "S1",
+    "make": "Fixture"
+  },
+  "elements": [
+    {
+      "elementId": "29be8ad4bcdb448e8e98479e7d0abb27",
+      "name": "Flash",
+      "length": 2048
+    }
+  ],
+  "versionCount": 2,
+  "originalVersionId": "7b77a09638be450a9f73a2b0c7d563fe",
+  "versions": [
+    {
+      "versionId": "7b77a09638be450a9f73a2b0c7d563fe",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "createdAt": "2026-12-10T19:48:20Z"
+    },
+    {
+      "versionId": "102db635f14a41c9a3800bd6574af330",
+      "parentId": "7b77a09638be450a9f73a2b0c7d563fe",
+      "name": "Stage 1",
+      "notes": "",
+      "createdAt": "2026-12-10T19:48:20Z"
+    }
+  ]
+}

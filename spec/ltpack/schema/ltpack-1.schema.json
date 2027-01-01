@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltpack:1",
+  "title": "ltpack.json",
+  "description": "The manifest of a .ltpack project pack: the first entry of the ZIP. It names the format, the program that wrote the pack, the project, and the SHA-256 of every file of the project folder. Strict: a key this schema does not give makes the manifest invalid.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "title": "Format",
+      "description": "The name of the format.",
+      "const": "ltpack"
+    },
+    "formatVersion": {
+      "title": "Pack format number",
+      "description": "The pack format number. A reader of format number 1 reads exactly 1. Missing, 0 and non-integers are invalid; a larger number means the pack was written by a newer program and MUST be refused before the rest of the manifest is judged.",
+      "type": "integer",
+      "const": 1
+    },
+    "writtenBy": {
+      "title": "Written by",
+      "description": "The program that made the pack. Information only: a reader never accepts or refuses a pack because of it.",
+      "type": "object",
+      "properties": {
+        "app": {
+          "title": "App",
+          "description": "The program's name, for example LlandowEditor.",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "description": "The program's version, as the program reports it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "app",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "title": "Created at",
+      "description": "When the pack was made. Information only.",
+      "type": "string"
+    },
+    "projectName": {
+      "title": "Project name",
+      "description": "The project's name, to show before anything is imported. Information only: project.json in the pack is what counts.",
+      "type": "string"
+    },
+    "projectFolder": {
+      "title": "Project folder",
+      "description": "The one folder of the ZIP that holds the project's files: one plain file name ending .ltproj in any case. The rules of a plain file name that a pattern cannot say (device names, a trailing dot or space, 255 bytes) are in LTPROJ section 4.",
+      "type": "string",
+      "pattern": "^(?!\\.\\.)(?!\\.(?:/|$))[^/\\\\:<>\"|?*\\u0000-\\u001f]+\\.[Ll][Tt][Pp][Rr][Oo][Jj]$"
+    },
+    "leftOut": {
+      "title": "Left out",
+      "description": "What the writer left out of the project. Both are 0 for a whole project.",
+      "type": "object",
+      "properties": {
+        "attachments": {
+          "title": "Attachments",
+          "description": "How many attachments (linked files) the project had that are not in the pack.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+        },
+        "versions": {
+          "title": "Versions",
+          "description": "How many saved versions were left out.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+        }
+      },
+      "required": [
+        "attachments",
+        "versions"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "title": "Files",
+      "description": "Every file of the project folder, and nothing else. project.json MUST be among them, and no two paths may differ only in upper and lower case.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9999,
+      "items": {
+        "title": "Packed file",
+        "description": "One file of the project folder.",
+        "type": "object",
+        "properties": {
+          "path": {
+            "title": "Path",
+            "description": "The file's path inside the project folder: 1 to 12 plain file names with / between them. No part is .lteditor or the name of a leftover temporary file.",
+            "type": "string",
+            "pattern": "^(?!\\.\\.)(?!\\.(?:/|$))[^/\\\\:<>\"|?*\\u0000-\\u001f]+(/(?!\\.\\.)(?!\\.(?:/|$))[^/\\\\:<>\"|?*\\u0000-\\u001f]+){0,11}$"
+          },
+          "sha256": {
+            "title": "SHA-256",
+            "description": "The SHA-256 of the file's bytes.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "writtenBy",
+    "createdAt",
+    "projectName",
+    "projectFolder",
+    "leftOut",
+    "files"
+  ],
+  "additionalProperties": false
+}

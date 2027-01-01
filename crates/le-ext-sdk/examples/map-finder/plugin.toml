@@ -1,0 +1,53 @@
+id = "map-finder"
+name = "Map finder"
+version = "1.0.0"
+interface = 1
+revision = 4
+wasm = "map_finder.wasm"
+author = "LlandowEditor examples"
+description = "Looks for tables and curves that are stored with their own sizes and axes, 8 and 16 bit, and proposes each as a map named by its shape and place. It reads only the file: it gives no name, unit or scaling, and every find stays a potential map until you accept it."
+capabilities = ["image.read", "maps.propose", "log"]
+
+[[settings]]
+id = "byte_order"
+label = "Byte order of 16-bit records"
+kind = "choice"
+choices = ["auto", "high byte first", "low byte first", "both"]
+default = "auto"
+help = "auto uses the byte order the project knows for this ECU, and both when it knows none."
+
+[[settings]]
+id = "cells"
+label = "Cell sizes"
+kind = "choice"
+choices = ["16 and 8 bit", "16 bit only", "8 bit only"]
+default = "16 and 8 bit"
+help = "More than 32 MiB in one run is searched for 16-bit records only."
+
+[[settings]]
+id = "alignment"
+label = "Where a 16-bit record may start"
+kind = "choice"
+choices = ["even", "any"]
+default = "even"
+help = "even looks at even addresses only. any also looks at odd ones, which takes about twice as long."
+
+[[settings]]
+id = "min_confidence"
+label = "Lowest confidence (0 to 100)"
+default = "50"
+help = "A find below this is not proposed. No find scores above 95."
+
+[[settings]]
+id = "max_maps"
+label = "Most maps"
+default = "2000"
+help = "When more are found, only the surest are proposed."
+
+[[commands]]
+id = "find"
+title = "Find tables with sizes"
+kind = "detector"
+pack = "Found in file"
+description = "Tables and curves stored with their own sizes, in the file or the selection."
+params = [{ id = "min_confidence", label = "Lowest confidence for this run (empty: the saved setting)", default = "" }]

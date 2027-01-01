@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "projectId": "fixture-two-elements",
+  "name": "Two elements",
+  "createdAt": "2026-12-10T09:00:00Z",
+  "createdBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.1"
+  },
+  "writtenBy": {
+    "app": "LlandowEditor",
+    "version": "0.0.1"
+  },
+  "elements": [
+    {
+      "elementId": "flash",
+      "name": "Flash",
+      "length": 4096,
+      "sha256": "00d9178e5fc0d1e1b328eab2d279dd30757a9b1ae04688e91d4e9889a9cf3900",
+      "regions": [
+        {
+          "regionId": "flash-all",
+          "kind": "Flash",
+          "start": 0,
+          "length": 4096,
+          "backing": {
+            "type": "image",
+            "offset": 0
+          }
+        }
+      ]
+    },
+    {
+      "elementId": "eeprom",
+      "name": "EEPROM",
+      "length": 256,
+      "sha256": "27bc093874310861e13fec88d5ee532d503059c70cc8140b4ed38d74e4e393cf",
+      "regions": [
+        {
+          "regionId": "eeprom-all",
+          "kind": "Eeprom",
+          "start": 0,
+          "length": 256,
+          "backing": {
+            "type": "image",
+            "offset": 0
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {},
+  "settings": {}
+}

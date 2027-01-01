@@ -1,0 +1,25 @@
+{
+  "format": "ltdef",
+  "formatVersion": {
+    "major": 1,
+    "minor": 2
+  },
+  "definition": {
+    "name": "Invalid example"
+  },
+  "target": {
+    "length": 1024
+  },
+  "patches": [
+    {
+      "patchId": "p1",
+      "name": "Hex text",
+      "entries": [
+        {
+          "address": 8,
+          "patched": "0102"
+        }
+      ]
+    }
+  ]
+}

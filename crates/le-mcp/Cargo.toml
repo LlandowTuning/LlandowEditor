@@ -1,0 +1,21 @@
+[package]
+name = "le-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+le-command = { path = "../le-command" }
+httparse = "1"
+subtle = "2"
+
+[[bin]]
+name = "llandoweditor-mcp"
+path = "src/main.rs"
+
+[dev-dependencies]
+le-core = { path = "../le-core" }
+sha2 = "0.10"

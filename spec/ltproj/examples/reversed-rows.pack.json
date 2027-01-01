@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 4,
+  "packId": "reversed",
+  "name": "Reversed rows",
+  "origin": "imported",
+  "createdAt": "2026-12-14T00:00:00Z",
+  "maps": [
+    {
+      "elementId": "main",
+      "mapId": "sample",
+      "name": "Reversed rows",
+      "address": 32,
+      "columns": 2,
+      "rows": 3,
+      "storage": "u16HiLo",
+      "factor": 1,
+      "rowsReversed": true,
+      "yAxis": {
+        "source": {
+          "kind": "memory",
+          "address": 16,
+          "storage": "u16HiLo",
+          "signed": false,
+          "factor": 1,
+          "offset": 0
+        }
+      }
+    }
+  ]
+}

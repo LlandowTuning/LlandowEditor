@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:attachments:2",
+  "title": "attachments/attachments.json",
+  "description": "Files kept with the project. A file is stored at attachments/<attachmentId>/<fileName>.",
+  "type": "object",
+  "required": ["schemaVersion"],
+  "properties": {
+    "schemaVersion": { "title": "Schema version", "description": "The number of this list. Always 2.", "const": 2 },
+    "attachments": {
+      "title": "Attachments",
+      "description": "The attachments. Default empty. At most 100,000. A list in which one entry breaks a rule, or two entries share an attachmentId, is refused whole.",
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/attachment",
+        "if": { "required": ["kind"], "properties": { "kind": { "const": "projectLog" } } },
+        "then": {
+          "required": ["versionId", "log"],
+          "properties": {
+            "versionId": { "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId" },
+            "fileName": { "pattern": "\\.ltlog$" },
+            "length": { "minimum": 1 },
+            "packId": { "type": "null" },
+            "conversion": false,
+            "log": {
+              "type": "object",
+              "required": ["elementId", "binarySha256", "info"],
+              "properties": {
+                "elementId": { "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId" },
+                "binarySha256": { "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256" },
+                "info": {
+                  "type": "object",
+                  "required": ["originalName", "format", "durationMs", "channels"],
+                  "properties": {
+                    "originalName": { "$ref": "#/$defs/attachment/properties/fileName" },
+                    "format": { "type": "string", "minLength": 1, "maxLength": 1024, "pattern": "\\S" },
+                    "durationMs": { "type": "integer", "minimum": 0 },
+                    "channels": { "type": "integer", "minimum": 1 },
+                    "startUtcMs": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": { "properties": { "log": false } }
+      }
+    }
+  },
+  "$defs": {
+    "attachment": {
+      "title": "Attachment",
+      "description": "One attachment.",
+      "type": "object",
+      "properties": {
+        "attachmentId": {
+          "title": "Attachment id",
+          "description": "The attachment's identifier. A directory name: writers MUST use a safe identifier; readers MUST refuse the list otherwise.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "versionId": {
+          "title": "Version id",
+          "description": "The version it belongs to, or absent for the project.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fileName": {
+          "title": "File name",
+          "description": "The file's name: one plain file name, not a path. No / or backslash, no colon (a drive or a stream), no control character, none of < > \" | ? *, not . or .., not starting with .., not ending with a dot or a space, not a name Windows keeps for a device (CON, PRN, AUX, NUL, COM0 to COM9, LPT0 to LPT9, CONIN$, CONOUT$, in any case, with or without an extension), at most 255 bytes of UTF-8 (the schema can only limit characters). Readers MUST refuse the list when an entry breaks this.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^(?!\\.\\.)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9]|[Cc][Oo][Nn][Ii][Nn]\\$|[Cc][Oo][Nn][Oo][Uu][Tt]\\$)(?:\\..*)?$)[^\\x00-\\x1f<>:\"/\\\\|?*]*[^\\x00-\\x1f<>:\"/\\\\|?*. ]$"
+        },
+        "source": {
+          "title": "Source",
+          "description": "Where it came from. Default empty.",
+          "type": "string"
+        },
+        "addedAt": {
+          "title": "Added at",
+          "description": "When it was added.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+        },
+        "length": {
+          "title": "Length",
+          "description": "Its length in bytes, at most 268435456.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435456
+        },
+        "sha256": {
+          "title": "Sha256",
+          "description": "SHA-256 of its bytes.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+        },
+        "kind": {
+          "title": "Kind",
+          "description": "What it is; mapList for an imported map list, convertedFile for a file a plugin or extension turned into a version's binary. Default empty.",
+          "type": "string"
+        },
+        "conversion": {
+          "title": "Conversion",
+          "description": "For convertedFile: who converted the file and what they said. Absent for every other kind. Added without a change of the format number.",
+          "type": "object",
+          "properties": {
+            "provider": {
+              "title": "Provider",
+              "description": "A plugin or extension that did the work: which one, which version and which contract of its kind it spoke.",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "title": "Id",
+                  "description": "The provider's id: for a plugin, the plugin id, a slash and the service id.",
+                  "type": "string"
+                },
+                "name": {
+                  "title": "Name",
+                  "description": "Its name when the work was done.",
+                  "type": "string"
+                },
+                "version": {
+                  "title": "Version",
+                  "description": "Its version when the work was done.",
+                  "type": "string"
+                },
+                "source": {
+                  "title": "Source",
+                  "description": "plugin, extension or built in.",
+                  "type": "string"
+                },
+                "pluginHash": {
+                  "title": "Plugin hash",
+                  "description": "For a plugin: the SHA-256 of its files when the work was done.",
+                  "type": "string"
+                },
+                "contract": {
+                  "title": "Contract",
+                  "description": "The contract version of its kind that it spoke.",
+                  "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "version",
+                "source",
+                "contract"
+              ]
+            },
+            "element": {
+              "title": "Element",
+              "description": "The binary of the converted file that the version holds.",
+              "type": "string"
+            },
+            "notes": {
+              "title": "Notes",
+              "description": "What the converter said about the conversion.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "provider",
+            "element"
+          ]
+        },
+        "packId": {
+          "title": "Pack id",
+          "description": "The pack made from it, for a map list.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "attachmentId",
+        "fileName",
+        "addedAt",
+        "length",
+        "sha256"
+      ]
+    }
+  }
+}

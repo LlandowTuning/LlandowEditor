@@ -1,0 +1,184 @@
+# Build, test and lint on Windows, macOS and Linux. Check workflows,
+# formatting, dependency licences and THIRD-PARTY-NOTICES.md.
+# See docs/BUILDING.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # The toolchain the code is developed and linted with. Raise it deliberately:
+  # a newer clippy brings new lints.
+  RUST_VERSION: "1.100.1"
+
+jobs:
+  public-source:
+    uses: ./.github/workflows/public-source.yml
+
+  workflows:
+    needs: public-source
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.7
+        with:
+          args: -color
+
+  test:
+    needs: public-source
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        shell: bash
+        run: cargo build --locked --workspace --all-targets
+
+      # The open app must not depend on the closed extension or its sign-in and
+      # network code, which live in a separate private repository.
+      - name: Nothing depends on the closed extension
+        shell: bash
+        run: bash .github/scripts/check-extension-boundary.sh
+
+      # Source and prose files use LF line endings; git does not convert them.
+      - name: Source files use LF line endings
+        shell: bash
+        run: bash .github/scripts/check-line-endings.sh
+
+      # Nothing public may link to, or name a file in, internal/ or extensions/
+      # (neither is in the public repository), and every relative link in the
+      # Markdown files must resolve.
+      - name: The public tree stands on its own
+        shell: bash
+        run: bash .github/scripts/check-private-boundary.sh
+
+      # The published file format specifications (spec/): every example against
+      # its JSON Schema, and the two stand-alone generators against their
+      # committed output. Needs only Python and the jsonschema package.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test the release publisher with temporary keys and local files
+        shell: bash
+        run: |
+          python -m pip install cryptography "pywin32; sys_platform == 'win32'"
+          python -B -m unittest tools.test_publish_update
+
+      - name: Validate the file format specifications
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python -m pip install "jsonschema>=4.18"
+          python spec/tools/validate.py
+          out="$(mktemp -d)"
+          python spec/tools/make_minimal_project.py spec/tools/sample.bin "$out/minimal-by-script.ltproj" --edit 0x10:cafe --unsaved 0x40:0102
+          diff -r "$out/minimal-by-script.ltproj" spec/ltproj/examples/minimal-by-script.ltproj
+          python spec/tools/make_minimal_ltdef.py spec/tools/sample.bin "$out/minimal-by-script.ltdef" --map "Test map:0x20:4x2:u16LoHi:0.5:0:rpm" --map "Single:0x40:1x1:u8:1"
+          diff "$out/minimal-by-script.ltdef" spec/ltdef/examples/minimal-by-script.ltdef
+
+      # THIRD-PARTY-NOTICES.md is generated from the dependency tree of the open
+      # binary; this fails when it is stale or a licence is outside deny.toml's list.
+      - name: Third-party notices are up to date
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python tools/third_party_licences.py --check
+
+      - name: Build the open app with its development tools
+        shell: bash
+        run: cargo build --locked -p le-app --features dev-tools --all-targets
+
+      # The credential-store tests use the real OS store. Linux runners have no
+      # desktop session, so start a Secret Service (GNOME Keyring) on a private
+      # D-Bus for the tests; without it they report "unavailable" and skip.
+      - name: Install a Secret Service (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11
+
+      - name: Test
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            dbus-run-session -- bash -c '
+              echo "ci-keyring" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize >/dev/null
+              cargo test --locked --workspace'
+          else
+            cargo test --locked --workspace
+          fi
+
+      - name: Clippy
+        shell: bash
+        run: bash .github/scripts/clippy.sh
+
+      # The picture-rendering tests need a graphics adapter and LT_RENDER_DIR, so
+      # they cannot run on a hosted runner; prove they still compile (Linux only,
+      # the code is the same on every platform).
+      - name: Render tests compile
+        if: runner.os == 'Linux'
+        shell: bash
+        run: cargo test --locked --no-run --lib --features le-app/render-tests,le-analyser/render-tests -p le-app -p le-analyser
+
+      # The fuzz targets are a separate workspace (cargo-fuzz needs nightly to
+      # run); a type check on stable proves every target still compiles.
+      - name: Fuzz targets compile
+        if: runner.os == 'Linux'
+        shell: bash
+        run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
+
+      - name: Formatting
+        shell: bash
+        run: |
+          cargo fmt --all --check
+          cargo fmt --all --check --manifest-path crates/le-ext-sdk/examples/Cargo.toml
+          cargo fmt --all --check --manifest-path fuzz/Cargo.toml
+
+  licences:
+    needs: public-source
+    name: Dependency licences and advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        checks: ["bans licenses sources", "advisories"]
+    # A known security advisory fails the run, so it cannot merge unnoticed. To
+    # accept one on purpose, add its id to [advisories].ignore in deny.toml with
+    # the reason. Unmaintained and yanked crates are only warnings (deny.toml).
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check ${{ matrix.checks }}
+          arguments: --locked
+

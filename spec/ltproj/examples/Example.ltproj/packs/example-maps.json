@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 4,
+  "packId": "example-maps",
+  "name": "Example maps",
+  "origin": "user",
+  "createdAt": "2026-12-10T09:00:00Z",
+  "folders": [
+    "Boost",
+    "Fuel"
+  ],
+  "maps": [
+    {
+      "mapId": "boost-target",
+      "name": "Boost target",
+      "symbol": "LDRXN",
+      "description": "Target boost by rpm and load",
+      "folder": "Boost",
+      "elementId": "flash",
+      "address": 288,
+      "columns": 8,
+      "rows": 4,
+      "storage": "u16LoHi",
+      "signed": false,
+      "columnMajor": false,
+      "factor": 0.001,
+      "offset": 0.0,
+      "precision": 3,
+      "unit": "bar",
+      "inputs": {
+        "x": "nmot_w"
+      },
+      "xAxis": {
+        "name": "Engine speed",
+        "unit": "1/min",
+        "source": {
+          "kind": "memory",
+          "address": 256,
+          "storage": "u16LoHi",
+          "signed": false,
+          "factor": 1.0,
+          "offset": 0.0
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "Load",
+        "unit": "%",
+        "source": {
+          "kind": "fixed",
+          "values": [
+            0.0,
+            25.0,
+            50.0,
+            100.0
+          ]
+        },
+        "precision": null
+      },
+      "comment": ""
+    },
+    {
+      "mapId": "injection-limit",
+      "name": "Injection limit",
+      "symbol": "",
+      "description": "Each row starts with its rpm breakpoint",
+      "folder": "Fuel",
+      "elementId": "flash",
+      "address": 513,
+      "columns": 6,
+      "rows": 3,
+      "storage": "u8",
+      "signed": false,
+      "columnMajor": false,
+      "rowStride": 1,
+      "factor": 0.5,
+      "offset": 0.0,
+      "precision": null,
+      "unit": "mg",
+      "xAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "Engine speed",
+        "unit": "1/min",
+        "source": {
+          "kind": "embeddedInRow",
+          "storage": "u8",
+          "signed": false,
+          "factor": 100.0,
+          "offset": 0.0
+        },
+        "precision": null
+      },
+      "comment": ""
+    },
+    {
+      "mapId": "idle-speed",
+      "name": "Idle speed",
+      "symbol": "",
+      "description": "Two spare bytes after every value",
+      "folder": "",
+      "elementId": "flash",
+      "address": 576,
+      "columns": 5,
+      "rows": 1,
+      "storage": "u16HiLo",
+      "signed": false,
+      "columnMajor": false,
+      "cellStride": 2,
+      "factor": 1.0,
+      "offset": 0.0,
+      "precision": null,
+      "unit": "1/min",
+      "xAxis": {
+        "name": "Coolant",
+        "unit": "°C",
+        "source": {
+          "kind": "fixed",
+          "values": [
+            -20.0,
+            0.0,
+            20.0,
+            50.0,
+            80.0
+          ]
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "comment": ""
+    },
+    {
+      "mapId": "feature-flags",
+      "name": "Overboost mode",
+      "symbol": "",
+      "description": "Bits 4-5 of a flag byte",
+      "folder": "Boost",
+      "elementId": "flash",
+      "address": 608,
+      "columns": 1,
+      "rows": 1,
+      "storage": "u8",
+      "signed": false,
+      "columnMajor": false,
+      "bits": {
+        "offset": 4,
+        "width": 2
+      },
+      "factor": 1.0,
+      "offset": 0.0,
+      "precision": null,
+      "unit": "",
+      "xAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "comment": "0 off, 1 normal, 2 sport, 3 track"
+    },
+    {
+      "mapId": "intake-temp",
+      "name": "Intake air temperature",
+      "symbol": "KLTANS",
+      "description": "Sensor count to degrees, a curve that is not a straight line",
+      "folder": "Fuel",
+      "elementId": "flash",
+      "address": 768,
+      "columns": 8,
+      "rows": 1,
+      "storage": "u8",
+      "signed": false,
+      "columnMajor": false,
+      "factor": 0.392295858519,
+      "offset": -56.4430828169,
+      "formula": {
+        "toShown": "x * x / 650 - 40"
+      },
+      "precision": 1,
+      "unit": "°C",
+      "xAxis": {
+        "name": "Sensor count",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "comment": ""
+    },
+    {
+      "mapId": "selected-gear",
+      "name": "Selected gear",
+      "symbol": "",
+      "description": "A number named by a table the pack shares",
+      "folder": "Fuel",
+      "elementId": "flash",
+      "address": 800,
+      "columns": 1,
+      "rows": 1,
+      "storage": "u8",
+      "signed": false,
+      "columnMajor": false,
+      "factor": 1.0,
+      "offset": 0.0,
+      "precision": null,
+      "unit": "",
+      "valueTable": "gears",
+      "xAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "yAxis": {
+        "name": "",
+        "unit": "",
+        "source": {
+          "kind": "index"
+        },
+        "precision": null
+      },
+      "comment": ""
+    }
+  ],
+  "valueTables": [
+    {
+      "id": "gears",
+      "name": "Gears",
+      "entries": [
+        {
+          "from": 0,
+          "text": "Neutral"
+        },
+        {
+          "from": 1,
+          "to": 6,
+          "text": "Gear {value}"
+        },
+        {
+          "from": 255,
+          "text": "Reverse"
+        }
+      ],
+      "default": "Not a gear ({value})"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "nmot_w",
+      "name": "Engine speed",
+      "description": "Crankshaft speed in RAM, as the ECU's own variable",
+      "kind": "ram",
+      "cpuAddress": 3489661952,
+      "storage": "u16HiLo",
+      "signed": false,
+      "factor": 0.25,
+      "offset": 0.0,
+      "unit": "1/min",
+      "precision": 0
+    },
+    {
+      "id": "rpm_first",
+      "name": "First speed breakpoint",
+      "description": "The first engine speed of the Boost target axis, read from the file",
+      "kind": "file",
+      "address": 256,
+      "elementId": "flash",
+      "storage": "u16LoHi",
+      "signed": false,
+      "factor": 1.0,
+      "offset": 0.0,
+      "unit": "1/min",
+      "precision": 0
+    }
+  ],
+  "faultTables": [
+    {
+      "id": "demo-faults",
+      "name": "Demo fault table",
+      "elementId": "flash",
+      "count": 4,
+      "columns": [
+        {
+          "name": "Code",
+          "role": "code",
+          "address": 64,
+          "storage": "u16HiLo",
+          "signed": false,
+          "codeFormat": "obd"
+        },
+        {
+          "name": "Class",
+          "role": "class",
+          "address": 96,
+          "storage": "u8",
+          "signed": false
+        },
+        {
+          "name": "Mask",
+          "role": "mask",
+          "address": 112,
+          "storage": "u16HiLo",
+          "signed": false
+        }
+      ]
+    }
+  ]
+}

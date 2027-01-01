@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:map-flags:1",
+  "title": "map-flags.json",
+  "description": "The maps the user flagged while working through them: still to check, or done.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "flags": {
+      "description": "Sorted by packId, then mapId. A pack and map pair appears once.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["packId", "mapId", "flag"],
+        "properties": {
+          "packId": { "type": "string", "minLength": 1 },
+          "mapId": { "type": "string", "minLength": 1 },
+          "flag": { "enum": ["toCheck", "done"] }
+        }
+      }
+    }
+  }
+}

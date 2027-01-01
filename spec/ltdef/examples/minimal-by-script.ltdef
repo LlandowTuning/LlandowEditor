@@ -1,0 +1,43 @@
+{
+  "format": "ltdef",
+  "formatVersion": {
+    "major": 1,
+    "minor": 2
+  },
+  "exportedAt": "2026-12-12T09:00:00Z",
+  "definition": {
+    "name": "Minimal by script"
+  },
+  "target": {
+    "length": 128,
+    "sha256": "0aedd4856f8eba0963627336ad5144a9a7dbe12498e6066f0165fc97d8ddee4c",
+    "checks": [
+      {
+        "address": 0,
+        "bytes": "0b30557a"
+      }
+    ]
+  },
+  "maps": [
+    {
+      "mapId": "Test-map",
+      "name": "Test map",
+      "address": 32,
+      "columns": 4,
+      "rows": 2,
+      "storage": "u16LoHi",
+      "factor": 0.5,
+      "offset": 0.0,
+      "unit": "rpm"
+    },
+    {
+      "mapId": "Single",
+      "name": "Single",
+      "address": 64,
+      "columns": 1,
+      "rows": 1,
+      "storage": "u8",
+      "factor": 1
+    }
+  ]
+}

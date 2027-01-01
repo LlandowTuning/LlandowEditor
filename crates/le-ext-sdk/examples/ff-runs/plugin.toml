@@ -1,0 +1,15 @@
+id = "ff-runs"
+name = "Find 0xFF runs"
+version = "1.0.0"
+interface = 1
+wasm = "ff_runs.wasm"
+author = "LlandowEditor examples"
+description = "Finds runs of 0xFF bytes longer than N and proposes each as a map in the plugin's own pack."
+capabilities = ["image.read", "maps.propose", "log"]
+
+[[commands]]
+id = "find"
+title = "Find runs of 0xFF"
+kind = "detector"
+description = "Runs of 0xFF longer than the length given, in the file or the selection."
+params = [{ id = "min", label = "Longer than (bytes)", default = "64" }]

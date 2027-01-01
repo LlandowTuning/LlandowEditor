@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:receipts:1",
+  "title": "receipts.json",
+  "description": "A record of every export of a version to a file.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "receipts": {
+      "title": "Receipts",
+      "description": "The exports, oldest first. Default empty.",
+      "type": "array",
+      "items": {
+        "title": "Receipt",
+        "description": "One export.",
+        "type": "object",
+        "properties": {
+          "job": {
+            "description": "Job fields recorded when the export was written.",
+            "type": "object",
+            "properties": {
+              "projectName": { "type": "string" },
+              "clientId": { "type": "string" },
+              "clientName": { "type": "string" },
+              "number": { "type": "string" }
+            },
+            "required": ["projectName", "clientId", "clientName", "number"]
+          },
+          "receiptId": {
+            "title": "Receipt id",
+            "description": "The receipt's identifier.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "at": {
+            "title": "At",
+            "description": "When the file was written.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+          },
+          "file": {
+            "title": "File",
+            "description": "The path of the file written.",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "description": "The file format written, for example bin.",
+            "type": "string"
+          },
+          "baseAddress": {
+            "title": "Base address",
+            "description": "The address of the file's first byte, for formats with addresses.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+          },
+          "elementId": {
+            "title": "Element id",
+            "description": "The element exported.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "versionId": {
+            "title": "Version id",
+            "description": "The version exported.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "versionName": {
+            "title": "Version name",
+            "description": "The version's name at the time.",
+            "type": "string"
+          },
+          "versionSha256": {
+            "title": "Version sha256",
+            "description": "SHA-256 of the version's bytes.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          },
+          "unsavedEdits": {
+            "title": "Unsaved edits",
+            "description": "The bytes exported held edits not saved as a version. Default false.",
+            "type": "boolean"
+          },
+          "imageSha256": {
+            "title": "Image sha256",
+            "description": "SHA-256 of the bytes exported before any file format.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/sha256"
+          },
+          "length": {
+            "title": "Length",
+            "description": "The number of bytes exported.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+          },
+          "fileSha256": {
+            "title": "File sha256",
+            "description": "SHA-256 of the file as written, when it could be read back. Default empty.",
+            "type": "string"
+          },
+          "checksums": {
+            "title": "Checksums",
+            "description": "Always the text not checked in this format version.",
+            "type": "string"
+          },
+          "checksumMethods": {
+            "title": "Checksum methods",
+            "description": "Per-block verification of the emitted image using built-in or provider methods, and any applicable online result. Absent when there were none. Added without a change of the format number: a reader that does not know it ignores it.",
+            "type": "array",
+            "items": {
+              "title": "Checksum method used",
+              "description": "One such block.",
+              "type": "object",
+              "properties": {
+                "block": {"title": "Block", "description": "The block's name.", "type": "string"},
+                "methodId": {"title": "Method id", "description": "The checksum method's id (for a plugin, plugin id, a slash and service id).", "type": "string"},
+                "methodVersion": {"title": "Method version", "description": "The method's version when it was used.", "type": "string"},
+                "state": {"title": "State", "description": "The verification outcome, including any correction and recheck or the reason verification was unavailable.", "type": "string"},
+                "provider": {
+                  "title": "Provider",
+                  "description": "A plugin or extension that did the work: which one, which version and which contract of its kind it spoke.",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "title": "Id",
+                      "description": "The provider's id: for a plugin, the plugin id, a slash and the service id.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "title": "Name",
+                      "description": "Its name when the work was done.",
+                      "type": "string"
+                    },
+                    "version": {
+                      "title": "Version",
+                      "description": "Its version when the work was done.",
+                      "type": "string"
+                    },
+                    "source": {
+                      "title": "Source",
+                      "description": "plugin, extension or built in.",
+                      "type": "string"
+                    },
+                    "pluginHash": {
+                      "title": "Plugin hash",
+                      "description": "For a plugin: the SHA-256 of its files when the work was done.",
+                      "type": "string"
+                    },
+                    "contract": {
+                      "title": "Contract",
+                      "description": "The contract version of its kind that it spoke.",
+                      "$ref": "urn:llandoweditor:spec:common:1#/$defs/u32"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "version",
+                    "source",
+                    "contract"
+                  ]
+                }
+              },
+              "required": ["block", "methodId", "state"]
+            }
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "description": "The user confirmed the export knowing checksums were not checked.",
+            "type": "boolean"
+          },
+          "user": {
+            "title": "User",
+            "description": "Who exported. Default empty.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job",
+          "receiptId",
+          "at",
+          "file",
+          "format",
+          "baseAddress",
+          "elementId",
+          "versionId",
+          "versionName",
+          "versionSha256",
+          "imageSha256",
+          "length",
+          "checksums",
+          "confirmed"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ]
+}

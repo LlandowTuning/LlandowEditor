@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest something LlandowEditor should do
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the job you want to do, not only the feature. **Do not
+        attach customer files or real firmware**, and do not paste another tool's
+        code or decompiled output.
+  - type: textarea
+    id: job
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version you use
+      description: "Help > About shows it."
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux (X11), Linux (Wayland), Other]

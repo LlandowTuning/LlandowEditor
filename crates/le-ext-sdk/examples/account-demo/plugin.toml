@@ -1,0 +1,32 @@
+id = "account-demo"
+name = "Account demo"
+version = "1.0.0"
+interface = 1
+revision = 4
+wasm = "account_demo.wasm"
+author = "LlandowEditor examples"
+description = "Shows the pattern for a plugin that signs in to a web service: a sign-in form, a status check, a setting and one command. It talks only to demo.example.com, which does not exist, so it never works outside its own tests."
+capabilities = ["log", "net"]
+hosts = ["demo.example.com"]
+
+[account]
+title = "Demo service"
+mode = "form"
+status = true
+fields = [
+  { id = "user", label = "E-mail address" },
+  { id = "password", label = "Password", secret = true },
+]
+
+[[settings]]
+id = "region"
+label = "Region"
+kind = "choice"
+choices = ["eu", "us"]
+default = "eu"
+help = "Which of the demo service's regions to use."
+
+[[commands]]
+id = "whoami"
+title = "Who am I signed in as?"
+description = "Asks the demo service who the stored session belongs to and writes the answer to the plugin console."

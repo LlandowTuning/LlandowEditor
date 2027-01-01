@@ -1,0 +1,17 @@
+id = "sum16-checksum"
+name = "16-bit additive checksum"
+version = "1.0.0"
+interface = 1
+revision = 3
+wasm = "sum16_checksum.wasm"
+author = "LlandowEditor examples"
+description = "A checksum method: the 16-bit sum of the covered bytes, read as big-endian words, stored in two bytes."
+capabilities = ["image.read"]
+
+[[services]]
+id = "sum16"
+kind = "checksum"
+title = "16-bit additive sum (big-endian)"
+description = "Adds the covered bytes as big-endian 16-bit words, wrapping at 16 bits; the stored bytes themselves are left out of the sum."
+covers = "The block's ranges, without the checksum's own bytes"
+storage_bytes = 2

@@ -1,0 +1,16 @@
+id = "hexdump-import"
+name = "Hex dump import"
+version = "1.0.0"
+interface = 1
+revision = 3
+wasm = "hexdump_import.wasm"
+author = "LlandowEditor examples"
+description = "Opens .hexdump files, a made-up text format: lines of hex bytes, with # comments."
+capabilities = ["input.read"]
+
+[[services]]
+id = "hexdump"
+kind = "file-convert"
+title = "Hex dump text"
+description = "Lines of hex bytes such as DE AD BE EF; everything after # on a line is a comment."
+extensions = ["hexdump"]

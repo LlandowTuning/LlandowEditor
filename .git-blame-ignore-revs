@@ -1,0 +1,2 @@
+# Bulk reformat with rustfmt (no code changes). Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+1f5b605a476a06c5de4ac36989a19e4e227f42fd

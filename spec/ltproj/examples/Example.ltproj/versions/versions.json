@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "originalVersionId": "original",
+  "originalHistory": [
+    {
+      "at": "2026-12-10T09:00:00Z",
+      "previousVersionId": null,
+      "versionId": "original"
+    }
+  ],
+  "workingBaseVersionId": "stage1",
+  "versions": [
+    {
+      "versionId": "original",
+      "parentId": null,
+      "name": "Original",
+      "notes": "",
+      "state": "",
+      "createdAt": "2026-12-10T09:00:00Z",
+      "elements": {
+        "flash": {
+          "length": 1024,
+          "sha256": "c28774affa92f50d51a0c4b0b59beb3c06c3c1412d3378ead53f0b9e1990da9c"
+        }
+      }
+    },
+    {
+      "versionId": "stage1",
+      "parentId": "original",
+      "importPath": "C:\\Reads\\Stage 1.bin",
+      "name": "Stage 1",
+      "notes": "More boost at low rpm; flag set.",
+      "state": "",
+      "createdAt": "2026-12-10T09:30:00Z",
+      "elements": {
+        "flash": {
+          "length": 1024,
+          "sha256": "ee9387cb0b51b231a55831188da5b695f7d8b427ea54a6f70c39d0198208b881"
+        }
+      }
+    }
+  ]
+}

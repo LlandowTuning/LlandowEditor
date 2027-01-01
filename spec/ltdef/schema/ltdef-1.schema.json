@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltdef:1",
+  "title": "LlandowEditor map definition file (.ltdef), format 1",
+  "description": "A .ltdef file: the maps, value tables, symbols, fault tables and patches of one binary. Format version 1.x. Unknown keys are ignored by readers and therefore allowed here.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "title": "Format",
+      "description": "The constant text ltdef.",
+      "const": "ltdef"
+    },
+    "formatVersion": {
+      "title": "Format version",
+      "description": "Version of the format. Files are written as 1.2; 1.0 and 1.1 are the same format with less in it.",
+      "type": "object",
+      "properties": {
+        "major": {
+          "title": "Major",
+          "description": "The major version. This schema describes major 1. A reader refuses a file whose major is larger than the one it knows, and a file with no major or a major below 1.",
+          "type": "integer",
+          "const": 1
+        },
+        "minor": {
+          "title": "Minor",
+          "description": "The minor version, 0 or more. Default 0. A reader accepts a larger minor than it knows and reads what it understands.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "major"
+      ]
+    },
+    "requires": {
+      "title": "Requires",
+      "description": "Names of features a reader MUST understand to use the file correctly. A reader that does not know one refuses the file and names it. Known: formula (any formula in the file), valueTables, symbols, faultTables, rowsReversed, axisLayout, sourceMetadata, cumulativeAxes. Writers list exactly the features the file uses. Absent or null means none.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "writtenBy": {
+      "title": "Written by",
+      "description": "The program that wrote the file. Information only.",
+      "anyOf": [
+        {
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/writtenBy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exportedAt": {
+      "title": "Exported at",
+      "description": "When the file was written. Information only. Default empty.",
+      "type": "string"
+    },
+    "definition": {
+      "title": "Definition",
+      "description": "What the file is: its name and who made it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "description": "A stable identifier for the definition, 1 to 64 characters of A-Za-z0-9-_. When absent a reader makes one up. When present but not of that form the file is refused.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+        },
+        "name": {
+          "title": "Name",
+          "description": "The definition's name, shown to the user. At most 1,024 bytes of UTF-8; more refuses the file.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free text. Default empty. At most 65,536 bytes of UTF-8; more refuses the file.",
+          "type": "string",
+          "maxLength": 65536
+        },
+        "author": {
+          "title": "Author",
+          "description": "Who made it. Default empty. At most 1,024 bytes of UTF-8; more refuses the file.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "licence": {
+          "title": "Licence",
+          "description": "How the author allows the definition to be used. Default empty. At most 65,536 bytes of UTF-8; more refuses the file.",
+          "type": "string",
+          "maxLength": 65536
+        },
+        "revision": {
+          "title": "Revision",
+          "description": "The author's own version, for example 3. Default empty. At most 1,024 bytes of UTF-8; more refuses the file.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "title": "Created at",
+          "description": "When the definition was first made. Information only. Default empty.",
+          "type": "string"
+        },
+        "modifiedAt": {
+          "title": "Modified at",
+          "description": "When the author last changed it. Information only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "language": {
+          "title": "Language",
+          "description": "The language of the names and descriptions.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/languageCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "title": "Source",
+          "description": "Where the definition was converted from, and what was lost.",
+          "anyOf": [
+            {
+              "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "target": {
+      "title": "Target",
+      "description": "The binary the definition is for. A reader uses it to decide whether the file in front of it is the right one.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "A name for the binary, for example the file name it was made on. Default empty.",
+          "type": "string"
+        },
+        "length": {
+          "title": "Length",
+          "description": "The size of the binary in bytes.",
+          "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "description": "SHA-256 of the exact file the definition was made on, 64 hexadecimal digits. Compared without regard to case. Default empty (not known).",
+          "type": "string",
+          "pattern": "^([0-9a-fA-F]{64})?$"
+        },
+        "byteOrder": {
+          "title": "Byte order",
+          "description": "big or little: a hint. Any other text is kept and ignored. Default empty.",
+          "type": "string"
+        },
+        "ecu": {
+          "title": "ECU",
+          "description": "The control unit the file is for. Information only.",
+          "type": "object",
+          "properties": {
+            "maker": {
+              "title": "Maker",
+              "description": "The maker, for example Bosch. Default empty.",
+              "type": "string"
+            },
+            "family": {
+              "title": "Family",
+              "description": "The family, for example EDC16. Default empty.",
+              "type": "string"
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model, for example EDC16C3. Default empty.",
+              "type": "string"
+            },
+            "processor": {
+              "title": "Processor",
+              "description": "The processor, for example TC1766. Default empty.",
+              "type": "string"
+            }
+          }
+        },
+        "hardwareNumber": {
+          "title": "Hardware number",
+          "description": "The hardware number. Default empty.",
+          "type": "string"
+        },
+        "softwareNumber": {
+          "title": "Software number",
+          "description": "The software number. Default empty.",
+          "type": "string"
+        },
+        "softwareVersion": {
+          "title": "Software version",
+          "description": "The software version. Default empty.",
+          "type": "string"
+        },
+        "partNumbers": {
+          "title": "Part numbers",
+          "description": "Other part numbers the binary is known by. Default empty.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checks": {
+          "title": "Checks",
+          "description": "Bytes that must be present for the binary to be the one meant. Default empty.",
+          "type": "array",
+          "items": {
+            "title": "Check",
+            "description": "Bytes that must be present at an address for the file to be the one meant.",
+            "type": "object",
+            "properties": {
+              "address": {
+                "title": "Address",
+                "description": "The file offset of the first byte.",
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+              },
+              "bytes": {
+                "title": "Bytes",
+                "description": "The expected bytes as hexadecimal digits, two per byte, either case. MUST NOT be empty.",
+                "type": "string",
+                "pattern": "^([0-9a-fA-F]{2})+$"
+              }
+            },
+            "required": [
+              "address",
+              "bytes"
+            ]
+          }
+        }
+      },
+      "required": [
+        "length"
+      ]
+    },
+    "memory": {
+      "title": "Memory",
+      "description": "How file offsets relate to processor addresses, and where RAM is.",
+      "anyOf": [
+        {
+          "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/memory"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "folders": {
+      "title": "Folders",
+      "description": "Folder paths, / between levels, including empty folders. Default empty. At most 100,000 folders, each at most 4,096 bytes.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 4096
+      },
+      "maxItems": 100000
+    },
+    "maps": {
+      "title": "Maps",
+      "description": "The maps. A map that is not valid is left out by a reader and listed to the user; a map that cannot be read at all (a key of the wrong type, a required key missing) refuses the whole file. Default empty. At most 200,000 maps; more refuses the file.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/map"
+      },
+      "maxItems": 200000
+    },
+    "valueTables": {
+      "title": "Value tables",
+      "description": "Number-to-text tables the maps, symbols and fault table columns share (feature valueTables). At most 1000. Default empty.",
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/valueTable"
+      }
+    },
+    "symbols": {
+      "title": "Symbols",
+      "description": "Named addresses (feature symbols). At most 10000. Default empty.",
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/symbol"
+      }
+    },
+    "faultTables": {
+      "title": "Fault tables",
+      "description": "Fault code tables (feature faultTables). At most 100. Default empty.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/faultTable"
+      }
+    },
+    "patches": {
+      "title": "Patches",
+      "description": "Byte patches. Default empty. At most 10,000 patches, each with at most 100,000 runs.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:llandoweditor:spec:map-model:1#/$defs/patch"
+      },
+      "maxItems": 10000
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "definition",
+    "target"
+  ],
+  "if": {
+    "required": [
+      "maps"
+    ],
+    "properties": {
+      "maps": {
+        "contains": {
+          "required": [
+            "rowsReversed"
+          ],
+          "properties": {
+            "rowsReversed": {
+              "const": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "requires"
+    ],
+    "properties": {
+      "formatVersion": {
+        "required": [
+          "minor"
+        ],
+        "properties": {
+          "minor": {
+            "minimum": 1
+          }
+        }
+      },
+      "requires": {
+        "type": "array",
+        "contains": {
+          "const": "rowsReversed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "dataMode": "u16LoHi",
+  "hiLo": false,
+  "signed": false,
+  "base": "hex",
+  "factor": 1.0,
+  "offset": 0.0,
+  "precision": null,
+  "unit": "",
+  "ignoreFactor": false,
+  "columns": 16,
+  "rightPane": "ascii",
+  "plot": true,
+  "plotFit": false,
+  "mapList": true
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:summary:1",
+  "title": "summary.json",
+  "description": "A derived copy of what a project list shows, so the list need not open every project. A cache: it can be rebuilt from project.json and versions.json at any time.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "title": "Schema version",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/schemaVersion1",
+      "description": "The project format number."
+    },
+    "projectId": {
+      "title": "Project id",
+      "description": "As in project.json.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "name": {
+      "title": "Name",
+      "description": "As in project.json.",
+      "type": "string"
+    },
+    "createdAt": {
+      "title": "Created at",
+      "description": "As in project.json.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+    },
+    "modifiedAt": {
+      "title": "Modified at",
+      "description": "When the summary was written.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+    },
+    "properties": {
+      "title": "Properties",
+      "description": "As in project.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "elements": {
+      "title": "Elements",
+      "description": "The elements.",
+      "type": "array",
+      "items": {
+        "title": "Summary element",
+        "description": "One element.",
+        "type": "object",
+        "properties": {
+          "elementId": {
+            "title": "Element id",
+            "description": "The element's identifier.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "name": {
+            "title": "Name",
+            "description": "The element's name.",
+            "type": "string"
+          },
+          "length": {
+            "title": "Length",
+            "description": "The element's length.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/u64"
+          }
+        },
+        "required": [
+          "elementId",
+          "name",
+          "length"
+        ]
+      }
+    },
+    "versionCount": {
+      "title": "Version count",
+      "description": "The number of versions.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "originalVersionId": {
+      "title": "Original version id",
+      "description": "The id of the original version.",
+      "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+    },
+    "versions": {
+      "title": "Versions",
+      "description": "The versions, as a list. Default empty.",
+      "type": "array",
+      "items": {
+        "title": "Summary version",
+        "description": "One version.",
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "title": "Version id",
+            "description": "The version's identifier.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+          },
+          "parentId": {
+            "title": "Parent id",
+            "description": "The displayed parent version, or null for a top-level version.",
+            "anyOf": [
+              {
+                "$ref": "urn:llandoweditor:spec:common:1#/$defs/safeId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "description": "The version's name.",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "description": "The version's notes. Default empty.",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Created at",
+            "description": "When the version was made.",
+            "$ref": "urn:llandoweditor:spec:common:1#/$defs/timestamp"
+          }
+        },
+        "required": [
+          "versionId",
+          "parentId",
+          "name",
+          "createdAt"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "name",
+    "createdAt",
+    "modifiedAt",
+    "properties",
+    "elements",
+    "versionCount",
+    "originalVersionId"
+  ]
+}

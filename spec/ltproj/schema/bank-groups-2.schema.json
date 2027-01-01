@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llandoweditor:spec:ltproj:bank-groups:2",
+  "title": "bank-groups.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "groups"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "source", "targets"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "source": { "$ref": "#/$defs/member" },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/member" }
+          },
+          "keepInStep": {
+            "description": "While true, an edit of one member's cells is proposed for every other member, after a preview of all of them.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "member": {
+      "description": "The pack ID followed by the map ID.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}
