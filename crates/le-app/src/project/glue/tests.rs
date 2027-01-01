@@ -224,7 +224,7 @@ fn an_unreadable_drop_says_why_and_what_can_be_dropped() {
 }
 
 fn csv_choice(a: EditorWindow) -> egui_kittest::Harness<'static, EditorWindow> {
-    let mut h = egui_kittest::Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([800.0, 600.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, a: &mut EditorWindow| a.choose_csv(ui.ctx()), a);

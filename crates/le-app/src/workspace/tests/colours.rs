@@ -48,7 +48,7 @@ fn render_workspace_editor_colours() {
             editor.set_window_colour(slot);
             editor.maps.window_pos = Some([370., 240.]);
             editor.maps.open_window(&ids.0, &ids.1);
-            let mut h = Harness::builder()
+            let mut h = crate::test_harness()
                 .with_size([1400., 880.])
                 .with_context_setup(move |ctx| {
                     theme::apply(ctx);

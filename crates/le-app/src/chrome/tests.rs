@@ -19,7 +19,7 @@ struct T {
 }
 
 fn harness(editor: bool) -> egui_kittest::Harness<'static, T> {
-    egui_kittest::Harness::builder().with_size([1400.0, 600.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_size([1400.0, 600.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, t: &mut T| {
             let st = State {
                 title: "Test project  ·  Reg AB12 CDE  ·  VIN TEST0000000000001  —  LlandowEditor".into(),

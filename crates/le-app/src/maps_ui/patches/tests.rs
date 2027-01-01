@@ -50,7 +50,7 @@ fn harness() -> Harness<'static, State> {
     let grid = crate::app::session::project_grid(&project, 1.);
     let mut maps = MapsUi::new();
     maps.patches_open = true;
-    let mut h = Harness::builder().with_size([1100., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1100., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| s.maps.patches_window(ui.ctx(), &mut s.project, &mut s.grid),
         State { grid, maps, project, _dir: dir },
     );

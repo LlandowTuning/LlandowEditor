@@ -50,7 +50,7 @@ fn harness(page: Page, width: f32, kind: theme::ThemeKind) -> Harness<'static, E
     app.workspace.enabled = true;
     app.workspace.page = page;
     app.workspace.editors = vec![editor(1, "Golf GTI", "Original"), editor(3, "Leon Cupra", "Track"), editor(2, "Golf GTI", "Stage 1")];
-    Harness::builder()
+    crate::test_harness()
         .with_size([width, 720.])
         .with_context_setup(move |ctx| {
             theme::apply(ctx);
@@ -469,7 +469,7 @@ fn render_workspace_icons() {
         ),
     ];
     for (kind, filename) in [(theme::ThemeKind::Light, "workspace-icons.png"), (theme::ThemeKind::Dark, "workspace-icons-dark.png")] {
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([960., 640.])
             .with_context_setup(move |ctx| {
                 theme::apply(ctx);
@@ -595,7 +595,7 @@ fn render_workspace_database() {
     editor.session.sync_position = true;
     editor.session.sync_offset = 0x100;
     editor.install_project(Project::open(&target.root).unwrap(), std::time::Instant::now(), Some(0x200), None);
-    let mut hex = Harness::builder()
+    let mut hex = crate::test_harness()
         .with_size([1330., 740.])
         .with_context_setup(theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.frame(ui, None), editor);

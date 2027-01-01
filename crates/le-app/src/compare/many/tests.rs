@@ -321,7 +321,7 @@ struct Window {
 }
 
 fn window() -> Harness<'static, Window> {
-    let mut h = Harness::builder().with_size(egui::vec2(1100.0, 800.0)).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size(egui::vec2(1100.0, 800.0)).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, w: &mut Window| {
             let effect = w.f.cm.show(ui.ctx(), &w.f.project, &w.f.grid, [egui::Color32::RED, egui::Color32::BLUE]);
             w.effects.extend(effect);

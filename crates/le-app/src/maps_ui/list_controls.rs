@@ -591,7 +591,7 @@ fn filter_chips(ui: &mut Ui, f: &mut crate::maps_ui::filter::Filter, hidden: usi
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
 
     #[test]
     fn editor_search_and_view_fit_one_line_at_minimum_width() {
@@ -600,7 +600,7 @@ mod tests {
             filters: Filter { content: Content::OnlyZero, ..Filter::default() },
             ..Default::default()
         };
-        let mut h = Harness::builder().with_size([640.0, 420.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([640.0, 420.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, state: &mut MapListControls| {
                 ui.set_width(168.0);
                 state.show_editor(ui, &MapFilterCache::default(), &mut MapPreferences::default(), Vec::new);
@@ -630,7 +630,7 @@ mod tests {
             filters: Filter { content: Content::OnlyZero, ..Filter::default() },
             ..Default::default()
         };
-        let mut h = Harness::builder().with_size([640.0, 420.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([640.0, 420.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, state: &mut MapListControls| {
                 ui.set_width(168.0); // 180-point sidebar minus both margins.
                 state.show(ui, 2, "This project");
@@ -661,7 +661,7 @@ mod tests {
                 filters: Filter { content: Content::OnlyZero, ..Filter::default() },
                 ..Default::default()
             };
-            let mut h = Harness::builder().with_size([640.0, 420.0]).with_context_setup(crate::theme::apply).build_ui_state(
+            let mut h = crate::test_harness().with_size([640.0, 420.0]).with_context_setup(crate::theme::apply).build_ui_state(
                 |ui, state: &mut MapListControls| {
                     state.show(ui, 2, "This project");
                 },

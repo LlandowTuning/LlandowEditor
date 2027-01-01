@@ -100,7 +100,7 @@ fn mirrors_window(s: State) -> Harness<'static, State> {
 
 fn window(s: State) -> Harness<'static, State> {
     let registry = Registry::default();
-    let mut h = Harness::builder().with_size([1200., 900.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200., 900.]).with_context_setup(crate::theme::apply).build_ui_state(
         move |ui, s: &mut State| {
             if let Some(jump) = s.inspector.show(ui.ctx(), &s.project, &mut s.grid, &registry) {
                 s.jump = Some(jump);
@@ -347,7 +347,7 @@ fn any_memory_row_opens_that_memory_at_that_offset() {
 
 /// The toolbar's mirror warning, on its own.
 fn status(s: State) -> Harness<'static, State> {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, s: &mut State| s.inspector.status(ui, &s.project, &s.grid), s);
     h.run_steps(3);

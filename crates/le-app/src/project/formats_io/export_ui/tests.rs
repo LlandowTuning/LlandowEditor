@@ -14,7 +14,7 @@ type Ask = Harness<'static, (ExportAsk, Option<ExportAction>)>;
 type Report = Harness<'static, (Review, Option<usize>)>;
 
 fn dialog_for(ask: ExportAsk) -> Ask {
-    let mut h = Harness::builder().with_size([800.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([800.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (ask, answer): &mut (ExportAsk, Option<ExportAction>)| {
             if let Some(a) = ask.show(ui.ctx(), 4096) {
                 *answer = Some(a);
@@ -31,7 +31,7 @@ fn dialog(format: FileFormat) -> Ask {
 }
 
 fn report(width: f32, review: Review) -> Report {
-    let mut h = Harness::builder().with_size([width, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([width, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (review, inspect): &mut (Review, Option<usize>)| show_review(ui, "Pre-export checks", review, inspect),
         (review, None),
     );

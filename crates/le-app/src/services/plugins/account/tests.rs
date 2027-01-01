@@ -107,11 +107,11 @@ fn account_drafts_stay_in_one_window_and_reset_on_permission_or_plugin_changes()
 #[test]
 fn narrow_account_form_keeps_fields_and_settings_actions_inside_the_pane() {
     use crate::theme::{self, ThemeKind};
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
     let mut window = PluginsWindow::detached();
     let m = manifest(FULL);
     window.manager.grants.grant(&m, "package", &m.requested());
-    let mut h = Harness::builder().with_size([295., 820.]).with_pixels_per_point(1.25).with_context_setup(theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([295., 820.]).with_pixels_per_point(1.25).with_context_setup(theme::apply).build_ui_state(
         move |ui, window: &mut PluginsWindow| {
             crate::kit::detail_section(ui, Some(icon::PERSON), "Account", |ui| window.account_ui(ui, &m, "package"));
             crate::kit::detail_section(ui, Some(icon::SETTINGS), "Settings", |ui| window.settings_ui(ui, &m));
@@ -168,12 +168,12 @@ fn lock_discards_queued_sign_in_and_poll_successes_but_keeps_status_and_sign_out
 
 #[test]
 fn account_requires_full_enablement_and_waiting_can_be_cancelled() {
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
     let mut m = manifest(FULL);
     let account = m.account.as_mut().unwrap();
     account.mode = AccountMode::Browser;
     account.fields.clear();
-    let mut h = Harness::builder().with_size([295., 450.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([295., 450.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (window, m): &mut (PluginsWindow, Manifest)| {
             crate::kit::detail_section(ui, Some(icon::PERSON), "Account", |ui| window.account_ui(ui, m, "package"));
         },

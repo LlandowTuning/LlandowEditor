@@ -270,7 +270,7 @@ mod tests {
     use super::*;
     use crate::services::extensions::tests::TempDir;
     use crate::theme::{self, ThemeKind};
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
 
     #[test]
     fn review_keeps_actions_visible_and_copies_the_full_hash_and_path() {
@@ -286,7 +286,7 @@ mod tests {
         let location = review.destination.display().to_string();
         let hash = review.hash.clone();
         window.package = Some(Action::Install(Box::new(review)));
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([420., 360.])
             .with_pixels_per_point(1.5)
             .with_context_setup(theme::apply)

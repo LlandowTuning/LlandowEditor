@@ -246,7 +246,7 @@ fn map_undo_is_shared_while_value_undo_is_private() {
 // places the two native editor windows on top of each other.
 fn checksum_dialog(app: &mut EditorWindow) -> Harness<'_> {
     app.tools.checksums.open = true;
-    let mut h = Harness::builder().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui(move |ui| {
+    let mut h = crate::test_harness().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui(move |ui| {
         app.tools.checksums.show(ui.ctx(), &mut app.grid, app.project.as_ref(), app.plugins.providers());
     });
     h.run();
@@ -728,7 +728,7 @@ fn reassigning_a_recording_in_another_editor_disconnects_its_previous_link() {
     let second = w.app(b).unwrap();
     second.show_recordings();
     {
-        let mut ui = Harness::builder()
+        let mut ui = crate::test_harness()
             .with_size([980., 800.])
             .with_context_setup(crate::theme::apply)
             .build_ui(|ui| second.project_logs_ui(ui.ctx()));

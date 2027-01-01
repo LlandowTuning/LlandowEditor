@@ -378,7 +378,7 @@ mod tests {
         let mut grid = HexGrid::new(Image::new((0..1024 * 1024).map(|i| (i / 7) as u8).collect()));
         let _ = grid.wait_for_classes();
         let win = OverviewWindow { open: true, ..Default::default() };
-        let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (grid, win): &mut (HexGrid, OverviewWindow)| {
                 let colours = Colours::LIGHT;
                 win.show(ui.ctx(), grid, None, &colours);
@@ -451,7 +451,7 @@ mod tests {
     fn the_ribbon_button_opens_the_window() {
         use crate::chrome::{Chrome, Cmd, State};
         let grid = HexGrid::new(Image::new(vec![0xFF; 64 * 1024]));
-        let mut h = Harness::builder().with_size([1200.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([1200.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (chrome, grid, win): &mut (Chrome, HexGrid, OverviewWindow)| {
                 let st = State {
                     title: "Test".into(),
@@ -528,7 +528,7 @@ mod tests {
         loose.image.set_byte(5, 1);
         for (grid, project) in [(loose, None), (HexGrid::new(Image::new(sound.clone())), Some(project))] {
             let win = OverviewWindow { open: true, ..Default::default() };
-            let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+            let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
                 |ui, (grid, win, project): &mut (HexGrid, OverviewWindow, Option<Project>)| {
                     win.show(ui.ctx(), grid, project.as_ref(), &Colours::LIGHT);
                 },

@@ -1156,7 +1156,6 @@ pub fn class_colour(c: Class, colours: &crate::theme::Colours) -> Option<Color32
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::Harness;
 
     fn grid_with_axes() -> HexGrid {
         let mut grid = HexGrid::new(Image::new(vec![0xAB; 256]));
@@ -1221,7 +1220,8 @@ mod tests {
 
     #[test]
     fn hex_labels_stop_before_the_next_axis_and_stay_above_values() {
-        let mut h = Harness::builder().with_size([800.0, 400.0]).build_ui_state(|ui, grid: &mut HexGrid| grid.show(ui), grid_with_axes());
+        let mut h =
+            crate::test_harness().with_size([800.0, 400.0]).build_ui_state(|ui, grid: &mut HexGrid| grid.show(ui), grid_with_axes());
         h.run();
         let bounds = |name: &str| {
             h.output()

@@ -96,7 +96,7 @@ mod tests {
 
     #[test]
     fn a_dialog_that_opens_at_the_top_left_ends_up_clear_of_the_chrome() {
-        let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1000.0, 700.0)).build_ui_state(
+        let mut h = crate::test_harness().with_size(egui::vec2(1000.0, 700.0)).build_ui_state(
             |ui, top: &mut f32| {
                 set_chrome_bottom(ui.ctx(), 128.0);
                 if let Some(r) = egui::Window::new("Versions").show(ui.ctx(), |ui| ui.label("here")) {

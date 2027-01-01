@@ -148,7 +148,7 @@ fn project_import_reviews_history_and_requires_selected_parents() {
 
     let (_, services) = le_services::testing::FakeServices::new().shared();
     let registry = ServiceRegistry::new();
-    let mut h = egui_kittest::Harness::builder().with_size([1080., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1080., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
         move |ui, incoming: &mut Incoming| {
             assert!(!incoming.show(ui.ctx(), Some(services.clone()), None, &registry).unwrap());
         },

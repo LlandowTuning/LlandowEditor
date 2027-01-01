@@ -1,5 +1,5 @@
 use super::*;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use std::time::{Duration, Instant};
 
 fn jobs<const N: usize>(names: [&str; N]) -> Vec<Job> {
@@ -147,7 +147,7 @@ fn only_progress_and_stop_are_shown_and_stop_ends_the_queue() {
     for _ in 0..2 {
         seen.recv_timeout(Duration::from_secs(5)).unwrap();
     }
-    let mut h = Harness::builder().with_size([760., 520.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([760., 520.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, job: &mut OlsImport| {
             job.pump();
             assert!(matches!(job.show(ui.ctx()), Wish::Nothing));

@@ -23,7 +23,7 @@ fn a_hex_export_reads_back_as_the_same_bytes() {
 
 fn ask_harness(format: FileFormat) -> egui_kittest::Harness<'static, (ExportAsk, Option<ExportAction>)> {
     let ask = ExportAsk::new("out.hex".into(), format);
-    egui_kittest::Harness::builder().with_size(egui::vec2(700.0, 500.0)).with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_size(egui::vec2(700.0, 500.0)).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (ask, answer): &mut (ExportAsk, Option<ExportAction>)| {
             if let Some(a) = ask.show(ui.ctx(), 4096) {
                 *answer = Some(a);

@@ -23,7 +23,7 @@ fn code_then_table() -> HexGrid {
 
 fn shown(mut grid: HexGrid) -> Harness<'static, HexGrid> {
     grid.wait_for_classes();
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1000.0, 1600.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, grid: &mut HexGrid| grid.show(ui), grid);

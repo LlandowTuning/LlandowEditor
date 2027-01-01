@@ -60,7 +60,7 @@ fn verified_download_asks_again_until_disabled_and_honours_the_saved_block() {
         (w, seen)
     };
     let dialog = |w| {
-        egui_kittest::Harness::builder().with_size([680., 500.]).with_context_setup(crate::theme::apply).build_ui_state(
+        crate::test_harness().with_size([680., 500.]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, w: &mut PluginsWindow| {
                 w.startup_login(ui.ctx());
             },
@@ -102,7 +102,7 @@ fn verified_download_asks_again_until_disabled_and_honours_the_saved_block() {
 fn connection_review_shows_a_summary_with_expandable_data_use() {
     use egui_kittest::kittest::Queryable;
     let dir = TempDir::new("connection-summary");
-    let mut h = egui_kittest::Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([680., 500.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, w: &mut PluginsWindow| w.extensions.show_acceptance(ui.ctx()), start(&dir.0, false));

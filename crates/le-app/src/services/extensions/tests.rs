@@ -535,7 +535,7 @@ fn each_factory_gets_only_the_options_it_declared() {
 
 /// The selected native extension controls, without the manager header.
 fn section(registry: Registry) -> Harness<'static, Registry> {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([700.0, 500.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, r: &mut Registry| r.show_controls(ui, 0), registry);
@@ -587,7 +587,7 @@ fn controls_and_feedback_belong_to_the_selected_extension() {
     let (b, _) = FakeFactory::new("second");
     let (_, registry) = start_with(vec![a, b], Some(&dir.0), false, false, &[]);
     assert_eq!(registry.entries().map(|(info, _)| info.id).collect::<Vec<_>>(), ["first", "second"]);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([620., 400.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, (registry, selected): &mut (Registry, usize)| registry.show_controls(ui, *selected), (registry, 1));
@@ -652,7 +652,7 @@ const OTHER_USES: &[ExtensionUse] = &[
 
 /// The acceptance dialog, drawn alone.
 fn dialog(registry: Registry) -> Harness<'static, Registry> {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([800.0, 600.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, r: &mut Registry| r.show_acceptance(ui.ctx()), registry);
@@ -783,7 +783,7 @@ fn a_long_declaration_scrolls_without_hiding_the_consent_actions() {
         let (_, mut registry) = start_gated(vec![factory], None, false, false, &[], false);
         registry.items[0].info.name = "extension Sample";
         registry.items[0].info.description = "Identify ECU files, discover maps and compare results in your account.";
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size(size)
             .with_pixels_per_point(scale)
             .with_context_setup(theme::apply)
@@ -1025,7 +1025,7 @@ fn app_with(account: Option<Guarded>, problem: Option<String>) -> Harness<'stati
         app.application.attach(account, &ctx);
     }
     app.project_problem = problem;
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, app: &mut crate::EditorWindow| {
             app.frame(ui, None);
         },

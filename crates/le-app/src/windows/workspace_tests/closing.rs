@@ -485,7 +485,7 @@ fn render_close_project_dialogs() {
     let (root, base, tune) = fixture(&dir_project);
     // Render the Workspace viewport alone, as it appears on the desktop.
     let first = crate::tests::app(&egui::Context::default());
-    let mut h = Harness::builder().with_size([1060., 640.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1060., 640.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, w: &mut Windows| {
             w.share_open_projects();
             w.first.render_frame(ui, None);

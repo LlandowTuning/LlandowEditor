@@ -9,7 +9,9 @@ mod native;
 mod ols;
 pub(crate) use batch::{OlsImport, Wish, ols_service};
 pub(crate) use confirm::{Answer, Confirm, Rights, What};
-pub(crate) use folder::{PATH_LIMIT, Place, place, remove_empty, reserve, safe_folder};
+#[cfg(windows)]
+pub(crate) use folder::{PATH_LIMIT, Place};
+pub(crate) use folder::{place, remove_empty, reserve, safe_folder};
 mod providers;
 use super::hosted_import;
 use crate::app::background::Background;

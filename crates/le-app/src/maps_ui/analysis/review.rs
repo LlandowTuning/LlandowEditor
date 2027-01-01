@@ -441,7 +441,7 @@ impl MapsUi {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
 
     fn sheet(p: &Project, pack: &Pack, g: &HexGrid) -> Worksheet {
         let snapshot = snapshot(p, pack, &pack.maps[0], &g.image).unwrap();
@@ -515,7 +515,7 @@ mod tests {
         assert_eq!(maps.windows[0].analysis.cell_evidence(0), None);
         maps.receive(FromAnalyser::Worksheet(sheet(&p, &pack, &grid)));
         assert_eq!(maps.windows[0].analysis.cell_evidence(0), None);
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1200., 800.])
             .with_context_setup(crate::theme::apply)
             .build_ui_state(|ui, (maps, p, g): &mut (MapsUi, Project, HexGrid)| maps.measurement_review(ui.ctx(), p, g), (maps, p, grid));

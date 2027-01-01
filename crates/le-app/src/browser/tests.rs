@@ -39,7 +39,7 @@ fn harness(root: &Path) -> Harness<'static, (Browser, Option<PathBuf>)> {
     let mut b = Browser::new(Some(root.to_path_buf()), None, default_columns(), None, false);
     b.wait_for_refresh();
     // The theme brings the icon font the toolbar and the details draw with.
-    Harness::builder().with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, opened): &mut (Browser, Option<PathBuf>)| {
             if let Action::Open(p) = b.show(ui, false) {
                 *opened = Some(p);
@@ -54,7 +54,7 @@ fn delete_asks_first_and_properties_save_from_the_list() {
     let t = projects();
     let mut b = Browser::new(Some(t.0.clone()), None, default_columns(), None, false);
     b.wait_for_refresh();
-    let mut h = Harness::builder().with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, last): &mut (Browser, Vec<String>)| match b.show(ui, false) {
             Action::Delete(p) => last.push(format!("delete {}", p.display())),
             Action::SaveProperties(p, v) => last.push(format!("save {} {:?}", p.display(), v.get(keys::MAKE))),
@@ -112,7 +112,7 @@ fn deleted_project_instructions_survive_refresh_and_identify_both_folder_names()
     assert_eq!(names(&mut b), ["Golf GTD"]);
     let moved = std::fs::read_dir(t.0.join(le_core::project::DELETED_DIR)).unwrap().next().unwrap().unwrap().path();
     assert!(moved.file_name().unwrap().to_string_lossy().starts_with("A4.ltproj.deleted-"));
-    let mut h = Harness::builder().with_size([1200., 760.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200., 760.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, b: &mut Browser| {
             b.show(ui, false);
         },
@@ -136,7 +136,7 @@ fn a_project_open_in_a_window_does_not_open_again() {
     b.wait_for_refresh();
     b.open_here = Some(golf.clone());
     b.open_elsewhere = vec![a4.clone()];
-    let mut h = Harness::builder().with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, seen): &mut (Browser, Vec<String>)| match b.show(ui, true) {
             Action::Nothing => {}
             Action::Open(p) => seen.push(format!("open {}", p.display())),
@@ -189,7 +189,7 @@ fn workspace_opens_a_second_version_and_targets_existing_windows_by_version() {
     b.wait_for_refresh();
     b.workspace = true;
     b.selected = Some("Golf.ltproj".into());
-    let mut h = Harness::builder().with_size(egui::vec2(1040., 750.)).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size(egui::vec2(1040., 750.)).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, opened): &mut (Browser, Vec<(PathBuf, String)>)| {
             if let Action::OpenVersionWindow(path, id) = b.show(ui, false) {
                 opened.push((path, id));
@@ -232,7 +232,7 @@ fn workspace_opens_a_second_version_and_targets_existing_windows_by_version() {
 #[test]
 fn project_toolbar_routes_each_import_to_its_own_picker() {
     let b = Browser::new(None, None, default_columns(), None, false);
-    let mut h = Harness::builder().with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, actions): &mut (Browser, Vec<Action>)| {
             let action = b.show(ui, false);
             if !matches!(action, Action::Nothing) {
@@ -370,7 +370,7 @@ fn a_version_chosen_in_the_preview_opens_the_project_at_it() {
     let _ = log;
     let mut b = Browser::new(Some(t.0.clone()), None, default_columns(), None, false);
     b.wait_for_refresh();
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size(egui::vec2(1300.0, 700.0))
         .with_step_dt(1.0 / 60.)
         .with_context_setup(crate::theme::apply)
@@ -560,7 +560,7 @@ fn render_the_project_list() {
     let mut b = Browser::new(Some(t.0.clone()), None, default_columns(), None, false);
     b.wait_for_refresh();
     b.open_here = Some(t.0.join("customers").join("A4.ltproj"));
-    let mut h = Harness::builder().with_size(egui::vec2(1500.0, 1000.0)).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size(egui::vec2(1500.0, 1000.0)).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, b: &mut Browser| {
             b.show(ui, true);
         },
@@ -1084,7 +1084,7 @@ fn project_preview_lists_the_tested_binary_and_opens_a_log_without_opening_hex()
     drop(p);
     let mut b = Browser::new(Some(t.0.clone()), None, default_columns(), None, false);
     b.wait_for_refresh();
-    let mut h = Harness::builder().with_size(egui::vec2(1300., 890.)).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size(egui::vec2(1300., 890.)).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, action): &mut (Browser, Option<Action>)| {
             let a = b.show(ui, false);
             if !matches!(a, Action::Nothing) {

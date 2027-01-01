@@ -4,8 +4,6 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use egui_kittest::Harness;
-
 use super::context::{self, Front, WINDOWS};
 use super::markup::{Block, Inline};
 use super::pages::{PAGES, PageId};
@@ -166,7 +164,7 @@ fn every_window_has_a_help_page_or_says_it_has_none() {
         }
     }
     // F1 finds an open window by the identity egui gives its title.
-    let mut h = Harness::builder().with_size([900.0, 600.0]).build_ui(|ui| {
+    let mut h = crate::test_harness().with_size([900.0, 600.0]).build_ui(|ui| {
         le_ui::dialog::window(ui.ctx(), "Find").show(ui.ctx(), |ui| {
             ui.label("A window as the program builds one");
         });

@@ -163,12 +163,11 @@ pub fn window(ctx: &egui::Context, open: &mut bool, view: &mut DataView, shading
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
     #[test]
     fn the_properties_window_has_the_shading_switches() {
-        let mut h = Harness::builder().with_size([900.0, 700.0]).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 700.0]).build_ui_state(
             |ui, shading: &mut HexShading| {
                 window(ui.ctx(), &mut true, &mut DataView::default(), shading, None);
             },
@@ -182,7 +181,7 @@ mod tests {
 
     #[test]
     fn the_bar_switches_width_order_base_and_toggles() {
-        let mut h = Harness::builder().with_size([900.0, 60.0]).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 60.0]).build_ui_state(
             |ui, view: &mut DataView| {
                 ui.horizontal(|ui| {
                     bar(ui, view);

@@ -171,7 +171,7 @@ fn harness_seeded(seed: impl FnOnce(&mut [u8])) -> egui_kittest::Harness<'static
     seed(&mut bytes);
     let project = Project::create(&dir.join("M.ltproj"), "M", bytes.clone()).unwrap();
     let state = State { grid: HexGrid::new(Image::new(bytes)), maps: MapsUi::new(), prefs: MapPreferences::default(), project, dir };
-    let mut h = egui_kittest::Harness::builder().with_size([1200.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| {
             // The desktop supplies this from command availability before painting the grid.
             s.grid.can_edit_maps = s.project.is_writable();

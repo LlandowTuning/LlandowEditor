@@ -62,6 +62,7 @@ pub(crate) enum Launch {
     Restart { path: PathBuf, version: String },
     /// This copy installed the editor for this Windows user. Start the installed
     /// one in place of it. The installed one removes this copy.
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Installed { path: PathBuf, from: PathBuf },
     /// A newer editor is published and could not be installed.
     Quit(String),

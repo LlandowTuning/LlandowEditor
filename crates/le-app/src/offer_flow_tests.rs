@@ -63,7 +63,7 @@ fn with_detector(dir: &TempDir, enable_on_open: bool) -> EditorWindow {
 }
 
 fn frames(app: EditorWindow) -> Editor {
-    Harness::builder()
+    crate::test_harness()
         .with_size([1400.0, 900.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.frame(ui, None), app)

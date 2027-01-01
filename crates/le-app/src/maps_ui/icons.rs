@@ -261,7 +261,7 @@ mod tests {
     #[test]
     fn every_icon_draws_and_its_button_is_found_by_name() {
         let mut clicked = Vec::new();
-        let mut h = egui_kittest::Harness::builder().with_size([640.0, 80.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([640.0, 80.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, clicked: &mut Vec<Icon>| {
                 ui.horizontal(|ui| {
                     for icon in Icon::ALL {

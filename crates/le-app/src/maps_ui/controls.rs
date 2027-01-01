@@ -102,14 +102,11 @@ pub(super) fn value_table_picker<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{
-        Harness,
-        kittest::{NodeT, Queryable},
-    };
+    use egui_kittest::kittest::{NodeT, Queryable};
 
     #[test]
     fn storage_changes_only_the_selected_row_and_floats_disable_signed() {
-        let mut h = Harness::builder().with_size([500., 500.]).build_ui_state(
+        let mut h = crate::test_harness().with_size([500., 500.]).build_ui_state(
             |ui, state: &mut [(DataMode, bool, bool); 2]| {
                 for (i, (mode, signed, dirty)) in state.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
@@ -134,7 +131,7 @@ mod tests {
     #[test]
     fn value_table_falls_back_to_the_id_and_reports_changes_including_none() {
         assert_eq!(table_label("units", "  "), "units");
-        let mut h = Harness::builder().with_size([400., 400.]).build_ui_state(
+        let mut h = crate::test_harness().with_size([400., 400.]).build_ui_state(
             |ui, state: &mut (Option<String>, bool)| {
                 let label = ui.label("Table");
                 let picker = value_table_picker(

@@ -1,6 +1,6 @@
 use super::*;
 use crate::app::settings::Settings;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 
 const LIST: &str = "# Changelog\n\nPreamble.\n\n## [Unreleased]\n\n- Not yet out.\n\n## [0.0.9] - 2026-01-01\n\n- Nine.\n\n\
 ## [0.0.12] - 2026-03-01\r\n\r\n### Editor\r\n\r\n- A **bold** `word` that\r\n  carries on.\r\n\r\nPlain words.\r\n\r\n\
@@ -66,7 +66,7 @@ fn the_window_lists_the_notes_and_closes_with_escape() {
     let mut window = WhatsNew::default();
     window.open();
     window.releases = parse(LIST);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([800.0, 600.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, window: &mut WhatsNew| window.show(ui.ctx()), window);
@@ -155,7 +155,7 @@ fn only_this_build_is_news_when_no_version_was_recorded() {
 #[test]
 fn the_notice_takes_no_focus_and_its_button_opens_the_window() {
     let window = WhatsNew { notice: Some(Notice { since: Some([0, 0, 1]) }), ..WhatsNew::default() };
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([800.0, 600.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, window: &mut WhatsNew| window.show(ui.ctx()), window);
@@ -172,7 +172,7 @@ fn the_notice_takes_no_focus_and_its_button_opens_the_window() {
 #[test]
 fn the_notice_can_be_dismissed() {
     let window = WhatsNew { notice: Some(Notice { since: None }), ..WhatsNew::default() };
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([800.0, 600.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, window: &mut WhatsNew| window.show(ui.ctx()), window);

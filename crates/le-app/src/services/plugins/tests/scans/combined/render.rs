@@ -57,7 +57,7 @@ fn render_map_recognition() {
     });
     let account = TestAccount { state: Arc::new(Mutex::new(ProviderState::Ready)), services };
     app.application.attach(Guarded::new(Box::new(account)), &app.ctx);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1280., 800.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut crate::EditorWindow| app.frame(ui, None), app);

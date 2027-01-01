@@ -16,7 +16,7 @@ struct State {
 fn harness_with(grid: HexGrid, packs: Vec<Pack>) -> Harness<'static, State> {
     let mut dialog = FindDialog::default();
     dialog.open();
-    let mut h = Harness::builder().with_size([1200.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| {
             let packs: Vec<(&Pack, bool)> = s.packs.iter().map(|p| (p, true)).collect();
             let elements: Vec<_> =

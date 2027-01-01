@@ -1064,7 +1064,7 @@ mod tests {
     #[test]
     fn the_look_applies_and_a_menu_opens_with_it() {
         use egui_kittest::kittest::Queryable;
-        let mut h = egui_kittest::Harness::builder().with_size([400.0, 300.0]).build_ui_state(
+        let mut h = crate::test_harness().with_size([400.0, 300.0]).build_ui_state(
             |ui, picked: &mut bool| {
                 egui::MenuBar::new().ui(ui, |ui| {
                     ui.menu_button("File", |ui| {

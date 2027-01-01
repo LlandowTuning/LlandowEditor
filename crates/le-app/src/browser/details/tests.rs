@@ -37,7 +37,7 @@ impl Folder {
 
 /// Tall enough that every card of the details panel is inside it.
 fn harness(b: Browser) -> Harness<'static, State> {
-    Harness::builder().with_size([1300., 1800.]).with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_size([1300., 1800.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (b, action): &mut State| {
             let a = b.show(ui, false);
             if !matches!(a, Action::Nothing) {

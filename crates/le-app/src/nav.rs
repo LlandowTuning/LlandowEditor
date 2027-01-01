@@ -419,13 +419,12 @@ mod tests {
 
     #[test]
     fn goto_lists_matches_and_a_click_goes_there() {
-        use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         struct State {
             text: String,
             target: Option<usize>,
         }
-        let mut h = Harness::builder().with_size([600.0, 400.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([600.0, 400.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, s: &mut State| {
                 let (maps, notes, addresses) = (maps(), notes(), tricore());
                 let ctx = GotoContext { cursor: 0, len: 0x8000, addresses: &addresses, logical: false, maps: &maps, notes: &notes };

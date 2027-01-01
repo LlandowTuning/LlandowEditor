@@ -67,7 +67,7 @@ pub(super) fn show(ui: &mut Ui, m: &mut MapView, log: &Log) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
 
     #[test]
     fn hints_never_bind_automatically_and_duplicate_labels_require_a_source() {
@@ -81,7 +81,7 @@ mod tests {
         assert_eq!(candidates(&log, &hint, "rpm").len(), 2);
         map.hints[0] = Some(hint.clone());
         let m = MapView::new(map, true, &Preferences::default());
-        let mut h = Harness::builder().build_ui_state(|ui, (m, log): &mut (MapView, Log)| show(ui, m, log), (m, log));
+        let mut h = crate::test_harness().build_ui_state(|ui, (m, log): &mut (MapView, Log)| show(ui, m, log), (m, log));
         h.run();
         assert!(h.state().0.bind.x.is_empty());
         h.get_by_label("Choose source for X · rpm").click();

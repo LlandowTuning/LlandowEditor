@@ -54,7 +54,7 @@ fn container_review_converts_without_a_permission_box_and_can_be_cancelled() {
         },
         ..Default::default()
     };
-    let mut h = egui_kittest::Harness::builder().with_size([480., 520.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([480., 520.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, w: &mut ContainerWindow| {
             assert!(w.show(ui.ctx(), Some(services.clone()), true).is_none());
         },
@@ -105,15 +105,7 @@ fn preflight_online_consent_and_export_confirmation_are_independent() {
     assert_eq!(fake.count("checksum_changes"), 0);
     assert!(!h.state().0.accepted);
     h.get_by_label("Check checksums").click();
-    for _ in 0..100 {
-        // The spinner keeps requesting frames until the fake service replies.
-        h.step();
-        if h.state().0.online.as_ref().unwrap().has_result() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
-    h.run();
+    crate::tests::wait_until(&mut h, "checksum result", |h| h.state().0.online.as_ref().is_some_and(|check| check.has_result()));
     assert_eq!(fake.count("checksum_changes"), 1);
     h.get_by_label("With the proposed corrections");
     h.get_by_label("Fix and export").click();
@@ -400,7 +392,7 @@ fn a_dtc_proposal_applies_as_one_undo_step_only_to_the_file_it_was_made_for() {
 }
 
 fn dtc_harness(d: Dtc, online: bool, services: Option<Services>) -> Harness<'static, Dtc> {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([800., 800.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(move |ui, d: &mut Dtc| d.window.show(ui.ctx(), &mut d.grid, Some(&d.project), services.clone(), online), d);
@@ -426,7 +418,7 @@ fn the_dtc_window_says_what_is_missing_before_it_can_be_used() {
     let h = dtc_harness(Dtc::new(), true, None);
     h.get_by_label_contains("No online service is available");
 
-    let mut h = Harness::new_ui_state(
+    let mut h = crate::test_harness().build_ui_state(
         |ui, (w, grid): &mut (DtcWindow, HexGrid)| w.show(ui.ctx(), grid, None, None, true),
         (DtcWindow { open: true, ..Default::default() }, HexGrid::new(le_core::Image::new(vec![0; 16]))),
     );
@@ -540,7 +532,7 @@ fn done(name: &str, online: bool) -> Harness<'static, ContainerWindow> {
         ..Default::default()
     };
     let services = fake();
-    let mut h = Harness::builder().with_size([800., 700.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([800., 700.]).with_context_setup(crate::theme::apply).build_ui_state(
         move |ui, w: &mut ContainerWindow| {
             assert!(w.show(ui.ctx(), Some(services.clone()), online).is_none());
         },
@@ -617,7 +609,7 @@ fn the_export_check_is_unavailable_without_stock_evidence() {
     let (_dir, p) = project(false);
     let mut check = ExportCheck::new(fake(), &p, p.original(0).unwrap());
     assert!(!check.matches(&p, p.original(0).unwrap()));
-    let mut h = Harness::new_ui(|ui| {
+    let mut h = crate::test_harness().build_ui(|ui| {
         assert!(!check.show(ui, true, true, &mut None));
     });
     h.run_steps(3);

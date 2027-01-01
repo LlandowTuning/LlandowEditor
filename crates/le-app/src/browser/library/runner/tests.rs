@@ -1,6 +1,6 @@
 use super::*;
 use crate::services::extensions::tests::TempDir;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use le_core::index::keys;
 use le_core::project::VersionProps;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -232,7 +232,7 @@ fn a_job_may_run_two_items_at_once() {
 #[test]
 fn the_window_shows_progress_stops_copies_and_closes() {
     let (f, work) = Fixture::new();
-    let mut h = Harness::builder().with_size([760., 520.]).with_context_setup(crate::theme::apply).build_ui(|ui| {
+    let mut h = crate::test_harness().with_size([760., 520.]).with_context_setup(crate::theme::apply).build_ui(|ui| {
         show(ui.ctx());
     });
     start(&h.ctx, "Mark files", files(&["hold", "two"]), work).unwrap();

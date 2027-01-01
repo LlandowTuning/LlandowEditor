@@ -183,7 +183,7 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
 
     #[test]
     fn a_saved_layout_tracks_source_and_unit_and_never_holds_stale_values() {
@@ -216,8 +216,10 @@ mod tests {
         let mut app = App::isolated(None);
         app.example();
         app.visible = vec![0];
-        let mut h =
-            Harness::builder().with_size([1340., 835.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
+        let mut h = crate::test_harness()
+            .with_size([1340., 835.])
+            .with_context_setup(ui::style)
+            .build_ui_state(|ui, app: &mut App| app.draw(ui), app);
         h.run();
         h.get_by_label("Gauges").click();
         h.run();

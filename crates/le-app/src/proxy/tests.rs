@@ -153,7 +153,7 @@ fn the_chosen_proxy_is_asked_to_connect_and_its_refusals_are_told_apart() {
 #[test]
 fn the_network_group_changes_the_choice_and_keeps_only_an_address_it_accepts() {
     use egui_kittest::kittest::Queryable;
-    let mut h = egui_kittest::Harness::builder().with_size([700.0, 400.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([700.0, 400.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (network, setting, changed): &mut (ui::Network, ProxySetting, bool)| {
             *changed |= network.show(ui, setting, "https://site.invalid/updates/latest.json");
         },

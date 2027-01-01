@@ -65,7 +65,7 @@ pub(crate) mod tests {
     }
 
     fn harness(bytes: Vec<u8>) -> Harness<'static, ReadCheck> {
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([500.0, 300.0])
             .with_context_setup(crate::theme::apply)
             .build_ui_state(move |ui, check: &mut ReadCheck| check.show(ui, &bytes), ReadCheck::default());

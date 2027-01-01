@@ -99,22 +99,13 @@ fn harness_with(name: &str, which: &[&str], plant: fn(&mut [u8])) -> Harness<'st
         },
         state,
     );
-    h.run();
     settle(&mut h);
     h
 }
 
 /// Run until the background checks of the plugins have all answered.
 fn settle(h: &mut Harness<'static, State>) {
-    for _ in 0..1000 {
-        h.run();
-        if !h.state().window.is_checking() {
-            h.run();
-            return;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    panic!("the plugin checks did not finish");
+    crate::tests::wait_until(h, "plugin checks", |h| !h.state().window.is_checking());
 }
 
 fn click(h: &mut Harness<'static, State>, label: &str) {
@@ -127,15 +118,7 @@ fn click(h: &mut Harness<'static, State>, label: &str) {
 /// A running scan animates a spinner. Step one frame per poll until
 /// the worker has answered, then let the final layout settle.
 fn wait(h: &mut Harness<'static, State>) {
-    for _ in 0..500 {
-        h.step();
-        if !h.state().window.is_running() {
-            h.run();
-            return;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    panic!("the plugin did not finish");
+    crate::tests::wait_until(h, "plugin run", |h| !h.state().window.is_running());
 }
 
 #[cfg(feature = "render-tests")]
@@ -171,13 +154,7 @@ fn a_package_is_reviewed_before_install_and_removal_and_is_not_granted() {
     std::fs::write(&source, bytes).unwrap();
     h.state_mut().window.set_folder(root.clone());
     h.state_mut().window.review_package(&source);
-    for _ in 0..500 {
-        h.run();
-        if h.query_by_label("Install").is_some() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
+    crate::tests::wait_until(&mut h, "package review", |h| h.query_by_label("Install").is_some());
     let destination = root.join("ff-runs.ltplugin");
     assert!(!destination.exists());
     h.run();

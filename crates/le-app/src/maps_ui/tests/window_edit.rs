@@ -894,7 +894,7 @@ fn dragging_a_physical_3d_point_changes_one_value_on_release_and_undo_restores_i
     win.cursor = (1, 1);
     let before = vec![10, 20, 30, 40, 50, 60, 70, 80, 90];
     let grid = HexGrid::new(Image::new(before.clone()));
-    let mut h = egui_kittest::Harness::builder().with_size([460.0, 400.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([460.0, 400.0]).build_ui_state(
         |ui, s: &mut S| {
             views::edit_surface(ui, &s.map, &mut s.win, &mut s.grid, None);
         },
@@ -944,7 +944,7 @@ fn dragging_a_point_in_2d_follows_the_pointer() {
     let mut map = MapDef::new("c", "e", 0, 3, 1, DataMode::U8);
     map.factor = 1.0;
     let image = Image::new(vec![100, 50, 150, 0]);
-    let mut h = egui_kittest::Harness::builder().with_size([400.0, 300.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([400.0, 300.0]).build_ui_state(
         |ui, s: &mut S| {
             s.rect = ui.available_rect_before_wrap();
             let a = curve(ui, &s.map, &s.image, Along::Rows, (0, 0), &|_, _| false, &mut s.dragging);
@@ -980,7 +980,7 @@ fn the_two_point_wizard_shows_a_test_value_before_it_is_used() {
         fields: [String; 5],
         taken: Option<(f64, f64)>,
     }
-    let mut h = egui_kittest::Harness::builder().with_size([500.0, 300.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([500.0, 300.0]).build_ui_state(
         |ui, s: &mut S| {
             if let Some(t) = crate::maps_ui::props::two_point_fields(ui, &mut s.fields, "°C") {
                 s.taken = Some(t);
@@ -1626,7 +1626,7 @@ fn reciprocal_wizard_checks_the_inverse_before_acceptance() {
         fields: [String; 7],
         taken: Option<maps::Scaling>,
     }
-    let mut h = egui_kittest::Harness::builder().with_size([500.0, 410.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([500.0, 410.0]).build_ui_state(
         |ui, s: &mut S| {
             if let Some(scale) = crate::maps_ui::props::reciprocal_fields(ui, &mut s.fields, "rpm") {
                 s.taken = Some(scale);
@@ -1677,7 +1677,7 @@ fn surface_shape_cancel_commit_and_invalidation_preserve_the_review_target() {
     let mut win = MapWindow::new("p", &map.map_id);
     win.anchor = Some((2, 2));
     let grid = HexGrid::new(Image::new(vec![100; 9]));
-    let mut h = egui_kittest::Harness::builder().with_size([800.0, 500.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([800.0, 500.0]).build_ui_state(
         |ui, s: &mut S| {
             views::edit_surface(ui, &s.map, &mut s.win, &mut s.grid, None);
         },

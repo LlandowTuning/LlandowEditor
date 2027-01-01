@@ -501,7 +501,7 @@ mod tests {
         use egui_kittest::kittest::Queryable;
         let form = SaveForm { name: String::new(), note: String::new(), in_selection: false, said: None };
         let ui = ChangesFileUi { save: Some(form), review: Some(review), problem: None };
-        let mut h = egui_kittest::Harness::builder().with_size([1100., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([1100., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (windows, p, g, registry): &mut (ChangesFileUi, Project, HexGrid, Registry)| windows.show(ui.ctx(), Some(p), g, registry),
             (ui, p, g, registry),
         );

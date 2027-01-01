@@ -335,7 +335,7 @@ mod tests {
 
     fn list(project: Project) -> Harness<'static, (MapsUi, Project, HexGrid)> {
         let grid = HexGrid::new(le_core::Image::new(vec![0; 64]));
-        Harness::builder().with_size([640.0, 480.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        crate::test_harness().with_size([640.0, 480.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (maps, project, grid): &mut (MapsUi, Project, HexGrid)| {
                 maps.list_panel(ui, Some(project), grid, &mut MapPreferences::default(), |_| {});
             },

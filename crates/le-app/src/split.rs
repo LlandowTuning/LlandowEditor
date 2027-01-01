@@ -248,11 +248,10 @@ mod tests {
     /// its cursor only, and the keys then go to it.
     #[test]
     fn a_press_in_the_other_pane_makes_it_active_and_leaves_the_first_where_it_was() {
-        use egui_kittest::Harness;
         type State = (HexGrid, Plot2D, Option<SplitView>);
         let grid = HexGrid::new(le_core::Image::new((0..8192).map(|i| i as u8).collect()));
         let split = Some(SplitView::open(&grid, &Plot2D::default()));
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1000.0, 700.0])
             .build_ui_state(|ui, (grid, plot, split): &mut State| show(ui, grid, plot, false, split), (grid, Plot2D::default(), split));
         h.run_steps(3);

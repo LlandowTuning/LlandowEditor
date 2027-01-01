@@ -92,7 +92,7 @@ fn signed_in_delivery_waits_for_each_click_and_revalidates_the_session_at_review
     window.manager.loaded.insert(hash.clone(), Ok(loaded));
     let env = window.manager.env.clone();
     let sign_in = |sample: &str| env.set_session("supplier", Session::new(sample.into(), "Test user".into(), None).unwrap()).unwrap();
-    let mut h = Harness::builder().with_size([680., 790.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([680., 790.]).with_context_setup(crate::theme::apply).build_ui_state(
         move |ui, w: &mut PluginsWindow| {
             w.poll_account();
             w.package_ui(ui.ctx());

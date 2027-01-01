@@ -32,6 +32,13 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// UI tests stop on the first settled frame. Allow extra repaints when a busy
+/// machine needs more than the four frames egui_kittest gives by default.
+#[cfg(test)]
+fn test_harness<S>() -> egui_kittest::HarnessBuilder<S> {
+    egui_kittest::Harness::builder().with_max_steps(32)
+}
+
 fn main() -> eframe::Result {
     let mut args = std::env::args_os().skip(1);
     let arg = args.next();

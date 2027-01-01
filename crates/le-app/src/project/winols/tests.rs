@@ -31,7 +31,7 @@ fn world(files: &[(&str, &str)]) -> World {
     app.settings.projects_root = Some(dir.path().join("projects"));
     let state = Arc::new(Mutex::new(ProviderState::Ready));
     app.application.attach(Guarded::new(Box::new(TestAccount { state: state.clone(), services })), &app.ctx);
-    let h = Harness::builder()
+    let h = crate::test_harness()
         .with_size([900., 700.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, a: &mut EditorWindow| a.drive_incoming(ui.ctx()), app);

@@ -105,7 +105,7 @@ mod tests {
     use egui_kittest::{Harness, kittest::Queryable};
 
     fn harness(start: i64) -> Harness<'static, i64> {
-        Harness::builder().with_size([200., 60.]).build_ui_state(
+        crate::test_harness().with_size([200., 60.]).build_ui_state(
             |ui, value: &mut i64| {
                 if let Some(next) = sync_offset_field(ui, *value) {
                     *value = next;

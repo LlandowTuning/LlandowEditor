@@ -11,7 +11,7 @@ struct Screen {
 }
 
 fn screen(confirm: Confirm) -> Harness<'static, Screen> {
-    let mut h = Harness::builder().with_size([760., 620.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([760., 620.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut Screen| match s.confirm.show(ui.ctx(), "Test service") {
             Answer::Open => {}
             Answer::Cancel => s.answers.push("cancel"),

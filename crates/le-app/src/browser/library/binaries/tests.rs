@@ -2,7 +2,7 @@
 //! project that cannot be finished is removed again.
 use super::super::runner::{Refusal, tests::finished_text};
 use super::*;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use le_core::index::keys;
 use le_core::project::Project;
 use std::fs;
@@ -164,7 +164,7 @@ fn the_plan_is_shown_and_a_file_can_be_left_out_and_put_back() {
     write(&source, "golf_stage1.bin", &image(2, 8192, 300));
     write(&source, "notes.txt", b"Stage 1, DPF off");
     write(&source, "old.ols", b"a WinOLS project");
-    let mut h = Harness::builder().with_size([900., 640.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([900., 640.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, window: &mut Option<Window>| {
             if let Some(window) = window {
                 window.poll();

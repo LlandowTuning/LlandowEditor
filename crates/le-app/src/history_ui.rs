@@ -371,7 +371,6 @@ impl EditorWindow {
 mod tests {
     use super::*;
     use crate::ProjectTarget;
-    use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
     use le_core::edit::Proposal;
 
@@ -473,7 +472,7 @@ mod tests {
             let p = Proposal::bytes(&app.grid.image, n as usize * 4, &[n + 1], format!("edit {}", n + 1)).unwrap();
             app.grid.commit(p);
         }
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1200., 800.])
             .with_context_setup(crate::theme::apply)
             .build_ui_state(|ui, app: &mut EditorWindow| app.frame(ui, None), app);

@@ -180,7 +180,7 @@ mod tests {
     use egui_kittest::kittest::Queryable;
 
     fn harness(start: u32) -> Harness<'static, u32> {
-        Harness::builder().with_size([300.0, 100.0]).build_ui_state(
+        crate::test_harness().with_size([300.0, 100.0]).build_ui_state(
             |ui, v: &mut u32| {
                 let l = ui.label("Rows");
                 ui.add(Spin::new(v).range(1..=10)).labelled_by(l.id);
@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn a_fraction_steps_cleanly() {
-        let mut h = Harness::builder().with_size([300.0, 100.0]).build_ui_state(
+        let mut h = crate::test_harness().with_size([300.0, 100.0]).build_ui_state(
             |ui, v: &mut f64| {
                 let l = ui.label("Factor");
                 ui.add(Spin::new(v).step(0.001)).labelled_by(l.id);

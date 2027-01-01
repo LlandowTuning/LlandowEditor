@@ -243,7 +243,7 @@ mod tests {
         project.set_property(keys::ECU_SOFTWARE, "1037359462").unwrap();
         let mut form = PropertiesForm::default();
         form.start(&project);
-        let mut h = egui_kittest::Harness::builder().with_size([680., 460.]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([680., 460.]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (form, p, queue): &mut (PropertiesForm, Project, Queue)| {
                 form.show(ui.ctx(), p, queue, false, &crate::services::ident::Means::Nothing);
             },
@@ -302,7 +302,7 @@ mod tests {
         let mut form = PropertiesForm::default();
         form.start(&project);
         assert_eq!(form.details.get("own.Dyno date"), "2026-03-09");
-        let mut h = egui_kittest::Harness::builder().with_size([680., 460.]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([680., 460.]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (form, p, queue): &mut (PropertiesForm, Project, Queue)| {
                 form.show(ui.ctx(), p, queue, false, &crate::services::ident::Means::Nothing);
             },

@@ -128,7 +128,7 @@ fn the_profiles_menu_saves_and_applies_and_a_profile_with_no_right_checksum_need
     win.profiles.file = Some(store.clone());
     win.file.blocks = blocks;
     let grid = HexGrid::new(Image::new(bytes.clone()));
-    let mut h = Harness::builder().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (grid, win, registry, names): &mut State| win.show(ui.ctx(), grid, None, Providers::new(registry, names)),
         (grid, win, ServiceRegistry::default(), Default::default()),
     );

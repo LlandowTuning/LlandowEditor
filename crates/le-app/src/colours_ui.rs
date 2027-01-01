@@ -376,7 +376,7 @@ mod tests {
     fn harness(win: ColoursWindow) -> Harness<'static, State> {
         let mut win = win;
         win.open = true;
-        let mut h = Harness::builder().with_size([700.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([700.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (win, colours, saved): &mut State| {
                 if win.show(ui.ctx(), colours) {
                     *saved = true;
@@ -500,7 +500,7 @@ mod tests {
         use le_core::Image;
         let mut grid = crate::grid::HexGrid::new(Image::new((0..=255u8).cycle().take(8192).collect()));
         grid.colours.changed = Color32::from_rgb(1, 2, 3);
-        let mut h = Harness::builder().with_size([900.0, 600.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 600.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (grid, plot): &mut (crate::grid::HexGrid, crate::plot::Plot2D)| {
                 crate::plot::show_linked(ui, grid, Some(plot));
             },

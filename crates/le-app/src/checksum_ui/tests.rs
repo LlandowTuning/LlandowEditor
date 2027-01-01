@@ -28,7 +28,7 @@ fn harness_with(svc: Svc) -> Harness<'static, State> {
     bytes[0x10..0x19].copy_from_slice(b"123456789");
     let grid = HexGrid::new(Image::new(bytes));
     let win = ChecksumWindow { open: true, ..Default::default() };
-    let mut h = Harness::builder().with_size([900.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([900.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (grid, win, svc): &mut State| {
             win.show(ui.ctx(), grid, None, Providers::new(&svc.registry, &svc.names));
         },
@@ -60,7 +60,7 @@ fn project_settings(root: &std::path::Path, read_only: bool) -> Harness<'static,
     let mut win = ChecksumWindow { open: true, ..Default::default() };
     win.load(Some(&project));
     win.set_clean_form(Form { storage: "19".into(), ..Default::default() });
-    let mut h = Harness::builder().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (grid, win, svc, project): &mut ProjectState| {
             win.show(ui.ctx(), grid, Some(project), Providers::new(&svc.registry, &svc.names));
         },

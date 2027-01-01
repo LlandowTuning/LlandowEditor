@@ -49,7 +49,7 @@ fn render_project_new() {
         (keys::ENGINE_CODE, "CUNA".into()),
         (keys::VIN, "WVWZZZAUZFW000001".into()),
     ]);
-    let mut h = egui_kittest::Harness::builder().with_size([900., 700.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([900., 700.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, form: &mut NewProjectDialog| {
             let _ = form.show(ui.ctx());
         },
@@ -169,13 +169,12 @@ fn it_waits_for_identification_then_fills_from_the_name_and_keeps_its_size() {
     let (running, answer) = Running::pending();
     let mut d = NewProjectDialog::new(bin, vec![0; 64], root, Some(running));
     let vin = d.vin_pending();
-    let mut h =
-        egui_kittest::Harness::builder().with_size(egui::vec2(1400.0, 1000.0)).with_context_setup(crate::theme::apply).build_ui_state(
-            |ui, d: &mut NewProjectDialog| {
-                let _ = d.show(ui.ctx());
-            },
-            d,
-        );
+    let mut h = crate::test_harness().with_size(egui::vec2(1400.0, 1000.0)).with_context_setup(crate::theme::apply).build_ui_state(
+        |ui, d: &mut NewProjectDialog| {
+            let _ = d.show(ui.ctx());
+        },
+        d,
+    );
     h.step();
     h.step();
     h.get_by_label("Processing file…");
@@ -239,7 +238,7 @@ fn creating_a_project_keeps_reviewed_identification_fields_blank() {
 fn a_file_that_looks_badly_read_is_said_on_the_form() {
     use egui_kittest::kittest::{NodeT, Queryable};
     let form = NewProjectDialog::new("read.bin".into(), vec![0; 4096], std::env::temp_dir(), None);
-    let mut h = egui_kittest::Harness::builder().with_size([900., 700.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([900., 700.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, form: &mut NewProjectDialog| {
             let _ = form.show(ui.ctx());
         },

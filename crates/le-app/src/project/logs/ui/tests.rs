@@ -61,7 +61,7 @@ fn list_of(f: &Fixture, p: &Project, selected: &str, writable: bool) -> Harness<
         writable,
         asked: None,
     };
-    let mut h = Harness::builder().with_size([700.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([700.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut List| {
             if let Some(r) = list(ui, &s.root, &s.summary, &s.files, s.selected.as_deref(), None, s.writable) {
                 s.asked = Some(r);
@@ -179,7 +179,7 @@ fn a_linked_log_file_is_listed_for_conversion() {
 type Asked = Harness<'static, (Review, Option<&'static str>)>;
 
 fn review_dialog(r: Review) -> Asked {
-    let mut h = Harness::builder().with_size([860.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([860.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (r, choice): &mut (Review, Option<&'static str>)| {
             if let Some(answer) = r.draw(ui.ctx()) {
                 *choice = Some(match answer {
@@ -282,7 +282,7 @@ fn editor(f: &Fixture) -> EditorWindow {
 }
 
 fn logs_window(app: EditorWindow) -> Harness<'static, EditorWindow> {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([900.0, 800.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.project_logs_ui(ui.ctx()), app);

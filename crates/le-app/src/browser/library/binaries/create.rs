@@ -6,7 +6,7 @@
 use super::super::runner::{self, Refusal};
 use super::scan::Folder;
 use crate::project::file_hints;
-use crate::services::converting::{PATH_LIMIT, Place, place, remove_empty, reserve, safe_folder};
+use crate::services::converting::{place, remove_empty, reserve, safe_folder};
 use eframe::egui;
 use le_core::folder_sort::{Group, Proposal, base_name};
 use le_core::limits::MAX_ELEMENT_BYTES;
@@ -91,11 +91,18 @@ pub(super) fn plan(folder: &Folder, proposal: &Proposal, details: bool) -> Vec<P
 
 /// Why the project cannot be made below `run`: its paths would be longer than
 /// Windows programs open. The same test as the WinOLS folder import's.
+#[cfg(windows)]
 pub(super) fn too_long(run: &Path, item: &Planned) -> Option<String> {
+    use crate::services::converting::{PATH_LIMIT, Place};
     let file = item.original.as_ref().or(item.versions.first())?;
     let at = Place { folders: item.folders.clone(), title: item.title.clone() };
     let length = at.longest_path(run, &file.name).saturating_add(BUILDING.len());
     (length > PATH_LIMIT).then(|| format!("Its project path would be {length} characters, and Windows allows {PATH_LIMIT}."))
+}
+
+#[cfg(not(windows))]
+pub(super) fn too_long(_: &Path, _: &Planned) -> Option<String> {
+    None
 }
 
 /// The name wanted for the folder that will hold a run's projects.

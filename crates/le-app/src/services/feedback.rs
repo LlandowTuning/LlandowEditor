@@ -552,7 +552,7 @@ mod tests {
     }
 
     fn harness(ui_state: FeedbackUi) -> Harness<'static, State> {
-        let mut h = Harness::builder().with_size([900.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (fb, settings, saved): &mut State| {
                 if fb.show(ui.ctx(), settings, &[("Project open", "no".into())]) {
                     *saved = true;

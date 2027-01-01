@@ -333,14 +333,13 @@ mod tests {
 
     #[test]
     fn a_link_on_another_screen_opens_the_page_with_every_case_and_its_switch() {
-        let mut h =
-            egui_kittest::Harness::builder().with_size(egui::vec2(900.0, 900.0)).with_context_setup(crate::theme::apply).build_ui_state(
-                |ui, window: &mut Outgoing| {
-                    link(ui);
-                    window.show(ui.ctx());
-                },
-                Outgoing::default(),
-            );
+        let mut h = crate::test_harness().with_size(egui::vec2(900.0, 900.0)).with_context_setup(crate::theme::apply).build_ui_state(
+            |ui, window: &mut Outgoing| {
+                link(ui);
+                window.show(ui.ctx());
+            },
+            Outgoing::default(),
+        );
         h.step();
         assert!(h.query_by_label("Update check when the editor starts").is_none(), "closed until it is asked for");
         h.get_by_label(TITLE).click();

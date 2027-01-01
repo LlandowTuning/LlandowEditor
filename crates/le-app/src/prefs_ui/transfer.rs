@@ -228,7 +228,6 @@ mod tests {
     use super::*;
     use crate::keymap::{self, Action};
     use crate::prefs_ui::{Outcome, Page, Prefs};
-    use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
     #[test]
@@ -243,7 +242,7 @@ mod tests {
         let transfer = Transfer { pick: Box::new(move |_, _| Some(chosen.clone())), folder: Some(folder.clone()), ..Default::default() };
         let mut prefs = Prefs { transfer, ..Prefs::default() };
         prefs.open_at(Page::General);
-        let mut h = Harness::builder().with_size([900.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (prefs, settings, seen): &mut (Prefs, Settings, Outcome)| {
                 let out = prefs.show(ui.ctx(), settings);
                 seen.save |= out.save;

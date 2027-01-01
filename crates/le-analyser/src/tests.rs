@@ -1,5 +1,5 @@
 use super::*;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 
 #[test]
 fn editor_pipe_tracks_playback_gaps_and_cell_visits() {
@@ -92,7 +92,7 @@ fn a_linked_window_tracks_the_editor_appearance_without_changing_its_preferences
 
 #[test]
 fn ribbon_and_file_view_work_in_a_narrow_window() {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([890., 600.])
         .with_context_setup(ui::style)
         .build_ui_state(|ui, app: &mut App| app.draw(ui), fixture());
@@ -112,7 +112,7 @@ fn repainting_the_scrubber_preserves_submillisecond_playback_and_live_following(
     app.playing = true;
     app.cursor = 1.023456789;
     let mut h =
-        Harness::builder().with_size([1340., 835.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
+        crate::test_harness().with_size([1340., 835.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
     h.run();
     assert!(h.state().playing);
     assert_eq!(h.state().cursor, 1.023456789);
@@ -170,7 +170,7 @@ fn transport_toggle_restarts_at_the_end_and_live_requires_a_source() {
 
 #[test]
 fn native_controls_share_a_playhead() {
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1340., 835.])
         .with_context_setup(ui::style)
         .build_ui_state(|ui, app: &mut App| app.draw(ui), fixture());
@@ -202,7 +202,7 @@ fn changing_sessions_clears_simulation() {
 #[test]
 fn render_analyser() {
     let out = std::env::var_os("LT_RENDER_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1340., 835.])
         .with_context_setup(ui::style)
         .build_ui_state(|ui, app: &mut App| app.draw(ui), fixture());
@@ -225,7 +225,7 @@ fn render_analyser() {
         h.run();
         h.render().expect("GPU").save(out.join(format!("analyser-{name}.png"))).unwrap();
     }
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1140., 740.])
         .with_context_setup(ui::style)
         .build_ui_state(|ui, app: &mut App| app.draw(ui), App::isolated(None));
@@ -243,7 +243,7 @@ fn analysis_workflows_keep_visible_selection_and_expose_accessible_controls() {
     }
     app.compare = Some(other);
     let mut h =
-        Harness::builder().with_size([1340., 835.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
+        crate::test_harness().with_size([1340., 835.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
     h.run();
     let visible = h.state().visible.clone();
     h.get_by_label("Shared scale").click();
@@ -279,7 +279,7 @@ fn inspect_pulls_and_freeze_a_trace_without_seeking_or_losing_subscriptions() {
     let before = app.visible.clone();
     let cursor = app.cursor;
     let mut h =
-        Harness::builder().with_size([1200., 820.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
+        crate::test_harness().with_size([1200., 820.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
     h.run();
     h.get_by_label("Freeze lane").click();
     h.run();
@@ -303,7 +303,7 @@ fn recording_setup_exposes_calibration_and_constant_controls() {
     let mut app = fixture();
     app.tools = true;
     let mut h =
-        Harness::builder().with_size([1200., 820.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
+        crate::test_harness().with_size([1200., 820.]).with_context_setup(ui::style).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
     h.run();
     h.get_by_label("Recording setup").click();
     h.run();

@@ -453,7 +453,7 @@ mod tests {
 
     #[test]
     fn preview_columns_import_into_the_same_workspace() {
-        use egui_kittest::{Harness, kittest::Queryable};
+        use egui_kittest::kittest::Queryable;
         let path = std::env::temp_dir().join(format!(
             "le-preview-{}-{}.csv",
             std::process::id(),
@@ -465,7 +465,7 @@ mod tests {
         assert_eq!(preview.as_ref().unwrap().headers.len(), 3);
         let mut app = App::isolated(None);
         app.picker = Some(Picker { path: path.clone(), compare: false, opts, profile: String::new(), preview, note: String::new() });
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1150., 780.])
             .with_context_setup(crate::ui::style)
             .build_ui_state(|ui, a: &mut App| a.draw(ui), app);
@@ -538,7 +538,7 @@ mod tests {
 
     #[test]
     fn linked_project_context_follows_only_the_verified_primary_recording() {
-        use egui_kittest::{Harness, kittest::Queryable};
+        use egui_kittest::kittest::Queryable;
         use le_telemetry::{ToAnalyser, test_links};
         use sha2::{Digest, Sha256};
         let dir = tempfile::tempdir().unwrap();
@@ -562,7 +562,7 @@ mod tests {
         }
         wait(&mut app);
         assert_eq!(app.log.as_ref(), &source, "{}", app.status);
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1150., 780.])
             .with_context_setup(crate::ui::style)
             .build_ui_state(|ui, a: &mut App| a.draw(ui), app);

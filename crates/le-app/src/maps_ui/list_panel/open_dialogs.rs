@@ -200,7 +200,7 @@ mod tests {
         });
         pack.maps.push(map);
         project.save_pack(pack).unwrap();
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([290., 320.])
             .with_context_setup(|ctx| {
                 crate::theme::apply(ctx);

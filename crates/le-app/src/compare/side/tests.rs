@@ -40,15 +40,14 @@ fn harness() -> egui_kittest::Harness<'static, State> {
     picker.open(Some(dir.clone()), None);
     picker.wait_for_projects();
     let state = State { picker, project, opened: 0, stops: 0, dir };
-    let mut h =
-        egui_kittest::Harness::builder().with_size(egui::vec2(900.0, 800.0)).with_context_setup(crate::theme::apply).build_ui_state(
-            |ui, s: &mut State| match s.picker.show(ui.ctx(), Some(&s.project)) {
-                Some(Effect::Open) => s.opened += 1,
-                Some(Effect::Stop) => s.stops += 1,
-                None => {}
-            },
-            state,
-        );
+    let mut h = crate::test_harness().with_size(egui::vec2(900.0, 800.0)).with_context_setup(crate::theme::apply).build_ui_state(
+        |ui, s: &mut State| match s.picker.show(ui.ctx(), Some(&s.project)) {
+            Some(Effect::Open) => s.opened += 1,
+            Some(Effect::Stop) => s.stops += 1,
+            None => {}
+        },
+        state,
+    );
     h.run();
     h.run();
     h

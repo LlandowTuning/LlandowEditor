@@ -147,7 +147,7 @@ fn editor(root: &Path) -> Harness<'static, EditorWindow> {
     let state = egui_kittest::wgpu::create_render_state(setup, Default::default());
     let info = state.adapter.get_info();
     println!("Rendering on {} ({:?})", info.name, info.backend);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .renderer(egui_kittest::wgpu::WgpuTestRenderer::from_render_state(state))
         .with_size([1200.0, 800.0])
         .with_context_setup(crate::theme::apply)

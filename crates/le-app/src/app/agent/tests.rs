@@ -151,7 +151,7 @@ fn agent_review_is_local_then_one_verified_journal_edit_and_one_undo() {
     assert!(editor.tools.agent.link.is_none());
     let ctx = editor.ctx.clone();
     editor.run(&ctx, crate::chrome::Cmd::Agent);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1200., 900.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, editor: &mut EditorWindow| editor.frame(ui, None), editor);

@@ -37,7 +37,7 @@ fn manager(width: f32, personal: bool, read_only: bool) -> Harness<'static, Stat
     let mut ui = MapsUi::new();
     ui.open_manager(None, None);
     let state = State { project, grid: HexGrid::new(Image::new(bytes)), ui, _dir: dir };
-    let mut h = Harness::builder().with_size([width, 810.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([width, 810.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| {
             s.ui.manager_window(ui.ctx(), &mut s.project, &mut s.grid);
             for (label, changes, order) in s.ui.undo_steps.drain(..) {

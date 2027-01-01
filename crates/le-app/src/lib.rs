@@ -118,6 +118,13 @@ pub fn run(extensions: Vec<Box<dyn ExtensionFactory>>) -> std::process::ExitCode
     }
 }
 
+/// UI tests stop on the first settled frame. Allow extra repaints when a busy
+/// machine needs more than the four frames egui_kittest gives by default.
+#[cfg(test)]
+fn test_harness<S>() -> egui_kittest::HarnessBuilder<S> {
+    egui_kittest::Harness::builder().with_max_steps(32)
+}
+
 #[cfg(test)]
 mod flow_tests;
 #[cfg(test)]

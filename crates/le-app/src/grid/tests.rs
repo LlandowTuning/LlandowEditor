@@ -4,7 +4,7 @@ use egui_kittest::Harness;
 
 fn harness(len: usize) -> Harness<'static, HexGrid> {
     let bytes: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
-    let mut h = Harness::builder().with_size([1000.0, 600.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 600.0]).build_ui_state(
         |ui, grid: &mut HexGrid| {
             grid.handle_keys(ui);
             grid.show(ui);
@@ -913,7 +913,7 @@ fn grid_commands_work_once_after_swapping_between_key_and_text_bindings() {
 #[test]
 fn remapped_grid_commands_leave_focused_text_entry_alone() {
     use crate::keymap::{Action, Binding, Keymap, install};
-    let mut h = Harness::builder().build_ui_state(
+    let mut h = crate::test_harness().build_ui_state(
         |ui, (grid, text): &mut (HexGrid, String)| {
             let label = ui.label("Text");
             ui.text_edit_singleline(text).labelled_by(label.id).request_focus();
@@ -1294,7 +1294,7 @@ fn paste_preview_and_apply_follow_the_current_byte_order() {
     let mut grid = HexGrid::new(Image::new(vec![0; 256]));
     grid.set_mode(DataMode::U16HiLo);
     grid.start_paste_at("{0x1234}".into(), 0x40);
-    let mut h = Harness::builder().with_size([860., 600.]).build_ui_state(|ui, g: &mut HexGrid| g.paste_window(ui.ctx()), grid);
+    let mut h = crate::test_harness().with_size([860., 600.]).build_ui_state(|ui, g: &mut HexGrid| g.paste_window(ui.ctx()), grid);
     h.run();
     h.get_by_label("00000040  →  12 34");
     h.state_mut().set_mode(DataMode::U16LoHi);
@@ -1315,7 +1315,7 @@ fn a_paste_can_add_to_the_cells_as_one_undo_step() {
     let mut grid = HexGrid::new(Image::new(vec![100; 256]));
     grid.set_view(DataView { base: le_core::view::Base::Decimal, ..Default::default() });
     grid.start_paste_at("5\t-5".into(), 0x40);
-    let mut h = Harness::builder().with_size([860., 600.]).build_ui_state(|ui, g: &mut HexGrid| g.paste_window(ui.ctx()), grid);
+    let mut h = crate::test_harness().with_size([860., 600.]).build_ui_state(|ui, g: &mut HexGrid| g.paste_window(ui.ctx()), grid);
     h.run();
     h.get_by_label_contains("outside");
     h.get_by_label("How").click();

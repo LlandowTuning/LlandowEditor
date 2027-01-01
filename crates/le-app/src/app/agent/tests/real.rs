@@ -132,7 +132,7 @@ fn real_ecu_workshop() {
     editor.reload_image();
     assert_eq!(editor.grid.image.data(), original);
     editor.run(&editor.ctx.clone(), crate::chrome::Cmd::Agent);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1440., 1000.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, editor: &mut EditorWindow| editor.frame(ui, None), editor);

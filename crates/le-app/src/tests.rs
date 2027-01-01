@@ -7,7 +7,7 @@ use egui_kittest::kittest::Queryable;
 fn shortcuts_filter_by_command_and_clear_on_close() {
     let mut a = app(&egui::Context::default());
     a.shell.shortcuts_open = true;
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1000., 750.])
         .with_context_setup(theme::apply)
         .build_ui_state(|ui, a: &mut EditorWindow| a.frame(ui, None), a);
@@ -59,7 +59,7 @@ fn render_editor_dialogs() {
             "change" => a.tools.change.open(grid::ChangeTab::Set, &a.grid),
             _ => unreachable!(),
         }
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1050., 800.])
             .with_context_setup(move |ctx| {
                 theme::apply(ctx);
@@ -78,7 +78,7 @@ fn an_app_without_a_gate_shows_the_start_screen_not_a_sign_in_cover() {
     let ctx = egui::Context::default();
     let mut a = app(&ctx);
     a.screen = Screen::Start;
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, app: &mut EditorWindow| {
             app.frame(ui, None);
         },
@@ -129,6 +129,22 @@ pub(crate) fn wait_until<S>(h: &mut Harness<'_, S>, what: &str, ready: impl Fn(&
     settled(h);
 }
 
+/// A late repaint can take six frames on a busy runner.
+#[test]
+fn the_test_harness_allows_more_than_four_frames_to_settle() {
+    let mut h = crate::test_harness().build_ui_state(
+        |ui, frames: &mut u32| {
+            *frames += 1;
+            if *frames < 8 {
+                ui.ctx().request_repaint();
+            }
+        },
+        0,
+    );
+    h.run();
+    assert!(*h.state() >= 8);
+}
+
 /// Background work that wakes the window for more frames than `Harness::run` allows is waited for.
 #[test]
 fn settling_outlasts_the_frame_limit_of_the_harness() {
@@ -164,7 +180,7 @@ pub(crate) fn app(ctx: &egui::Context) -> EditorWindow {
 #[test]
 fn the_palette_runs_a_command_as_the_ribbon_does() {
     let ctx = egui::Context::default();
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, app: &mut EditorWindow| {
             app.shell(ui.ctx());
         },
@@ -247,7 +263,7 @@ fn the_last_project_reopens_with_its_view_at_its_cursor() {
     a.settings = settings;
     a.session.pending_project = target;
     a.session.restore_cursor = cursor;
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, app: &mut EditorWindow| {
             if let Some(t) = app.session.pending_project.take() {
                 app.load_project(t);
@@ -345,7 +361,7 @@ fn dropping_csv_asks_before_any_conversion() {
     let mut a = app(&egui::Context::default());
     a.project = Some(Project::create(&dir.0.join("test.ltproj"), "Test", vec![0; 4096]).unwrap());
     a.drop_file(path.clone());
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1000.0, 700.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.frame(ui, None), a);
@@ -533,7 +549,7 @@ fn plugin_management_is_available_before_opening_a_project() {
     let mut a = app(&egui::Context::default());
     a.screen = Screen::Start;
     a.plugins = crate::services::plugins::PluginsWindow::with_paths(dir.0.join("plugins"), None, None, le_ext::Limits::default());
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1000.0, 700.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.frame(ui, None), a);
@@ -548,7 +564,7 @@ fn plugin_management_is_available_before_opening_a_project() {
 
 #[test]
 fn preferences_opens_from_its_custom_binding() {
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, app: &mut EditorWindow| {
             app.shell(ui.ctx());
         },

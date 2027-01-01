@@ -37,7 +37,7 @@ pub(crate) fn app_offering(dir: &TempDir, registry: ServiceRegistry) -> Harness<
     std::fs::create_dir_all(&projects).unwrap();
     app.settings.projects_root = Some(projects);
     app.plugins.provide_for_test(registry);
-    let mut h = Harness::builder().with_size([1100.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1100.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, app: &mut EditorWindow| {
             app.frame(ui, None);
         },

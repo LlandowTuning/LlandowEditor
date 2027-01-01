@@ -550,7 +550,7 @@ mod tests {
     fn harness(prefs: Prefs, page: Page) -> Harness<'static, State> {
         let mut prefs = prefs;
         prefs.open_at(page);
-        let mut h = Harness::builder().with_size([900.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (prefs, settings, saved): &mut State| {
                 if prefs.show(ui.ctx(), settings).save {
                     *saved = true;

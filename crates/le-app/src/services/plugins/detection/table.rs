@@ -182,7 +182,7 @@ fn rows(ui: &mut egui::Ui, maps: &[MapDef], mut choices: Option<&mut [bool]>, se
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
     use le_core::DataMode;
 
     fn candidates() -> Vec<MapDef> {
@@ -213,7 +213,7 @@ mod tests {
     #[test]
     fn bulk_selection_includes_maps_beyond_the_visible_rows() {
         let maps: Vec<_> = (0..512).map(|i| MapDef::new("Candidate", "flash", i, 1, 1, DataMode::U8)).collect();
-        let mut h = Harness::builder().with_size([640., 360.]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([640., 360.]).with_context_setup(crate::theme::apply).build_ui_state(
             move |ui, (selected, search): &mut (Vec<bool>, String)| show(ui, &maps, selected, search, 304.),
             (vec![false; 512], String::new()),
         );
@@ -236,7 +236,7 @@ mod tests {
     fn selecting_filtered_rows_leaves_hidden_maps_alone_at_both_widths() {
         for width in [340., 820.] {
             let maps = candidates();
-            let mut h = Harness::builder().with_size([width, 360.]).with_context_setup(crate::theme::apply).build_ui_state(
+            let mut h = crate::test_harness().with_size([width, 360.]).with_context_setup(crate::theme::apply).build_ui_state(
                 move |ui, (selected, search): &mut (Vec<bool>, String)| show(ui, &maps, selected, search, 304.),
                 (vec![false, true, false], String::from("torque")),
             );

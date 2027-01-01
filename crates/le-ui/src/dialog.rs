@@ -125,15 +125,12 @@ pub fn danger(ui: &mut Ui, label: &str, enabled: bool) -> Response {
 mod tests {
     use super::*;
     use crate::theme::{self, ThemeKind};
-    use egui_kittest::{
-        Harness,
-        kittest::{NodeT, Queryable},
-    };
+    use egui_kittest::kittest::{NodeT, Queryable};
 
     #[test]
     fn actions_wrap_and_retain_keyboard_activation_in_every_theme() {
         for kind in ThemeKind::ALL {
-            let mut h = Harness::builder()
+            let mut h = crate::test_harness()
                 .with_size([340., 260.])
                 .with_context_setup(move |ctx| {
                     theme::apply(ctx);

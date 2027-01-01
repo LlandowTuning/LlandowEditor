@@ -159,7 +159,7 @@ fn form_harness(map: &MapDef, tweak: impl FnOnce(&mut MapForm)) -> egui_kittest:
     let grid = HexGrid::new(Image::new(vec![0u8; 64]));
     let mut f = MapForm::edit(map);
     tweak(&mut f);
-    let mut h = egui_kittest::Harness::builder().with_size([900.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([900.0, 900.0]).with_context_setup(crate::theme::apply).build_ui_state(
         move |ui, f: &mut MapForm| {
             let _ = f.show(ui.ctx(), &grid, &[], &[], crate::maps_ui::DEFAULT_PACK_NAME, true);
         },
@@ -296,7 +296,7 @@ fn the_formula_tool_sets_the_conversion_after_showing_it() {
     let grid = HexGrid::new(Image::new(vec![0u8; 64]));
     let mut f = MapForm::edit(&MapDef::new("rpm", "e", 0, 2, 1, DataMode::U16HiLo));
     f.tab = Tab::Tools;
-    let mut h = egui_kittest::Harness::builder().with_size([900.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([900.0, 800.0]).with_context_setup(crate::theme::apply).build_ui_state(
         move |ui, f: &mut MapForm| {
             let _ = f.show(ui.ctx(), &grid, &[], &[], crate::maps_ui::DEFAULT_PACK_NAME, true);
         },

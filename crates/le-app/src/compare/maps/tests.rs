@@ -21,23 +21,27 @@ fn harness(cm: CompareMaps) -> Harness<'static, State> {
     )
     .unwrap();
     let state = State { cm, b_image, b_history: History::default(), a_writes: 0, imports: Vec::new() };
-    Harness::builder().with_size(egui::vec2(1400.0, 900.0)).with_step_dt(1.0 / 60.0).with_context_setup(crate::theme::apply).build_ui_state(
-        |ui, s: &mut State| {
-            for e in s.cm.show(ui.ctx()) {
-                match e {
-                    Effect::Write(w) if w.to == Which::B => {
-                        let p = w.proposal(&s.b_image).expect("a proposal for B");
-                        s.b_history.apply(&mut s.b_image, p);
-                        s.cm.set_bytes(Which::B, Arc::new(s.b_image.data().to_vec()));
+    crate::test_harness()
+        .with_size(egui::vec2(1400.0, 900.0))
+        .with_step_dt(1.0 / 60.0)
+        .with_context_setup(crate::theme::apply)
+        .build_ui_state(
+            |ui, s: &mut State| {
+                for e in s.cm.show(ui.ctx()) {
+                    match e {
+                        Effect::Write(w) if w.to == Which::B => {
+                            let p = w.proposal(&s.b_image).expect("a proposal for B");
+                            s.b_history.apply(&mut s.b_image, p);
+                            s.cm.set_bytes(Which::B, Arc::new(s.b_image.data().to_vec()));
+                        }
+                        Effect::Write(_) => s.a_writes += 1,
+                        Effect::Import(m, _) => s.imports.push(m),
+                        Effect::Alignment(_) => {}
                     }
-                    Effect::Write(_) => s.a_writes += 1,
-                    Effect::Import(m, _) => s.imports.push(m),
-                    Effect::Alignment(_) => {}
                 }
-            }
-        },
-        state,
-    )
+            },
+            state,
+        )
 }
 
 /// Double-click the widget labelled `label`, half a second after any

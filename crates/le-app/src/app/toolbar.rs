@@ -350,7 +350,7 @@ impl EditorWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
 
     #[test]
     fn ordered_pins_survive_reopen_route_to_the_right_reviews_and_refuse_removed_commands() {
@@ -366,7 +366,7 @@ mod tests {
         let mut app = crate::tests::app(&ctx);
         assert!(app.load_project(crate::ProjectTarget::Open(root)));
         assert_eq!(Layout::read(app.project.as_ref().unwrap()).unwrap(), layout);
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([1200., 850.])
             .with_context_setup(crate::theme::apply)
             .build_ui_state(|ui, app: &mut EditorWindow| app.project_toolbar(ui), app);

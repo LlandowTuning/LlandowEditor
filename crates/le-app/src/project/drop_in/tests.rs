@@ -165,7 +165,7 @@ fn project_dir() -> PathBuf {
 fn harness(project: Project, dir: PathBuf, file: &Path, offset: i64) -> egui_kittest::Harness<'static, State> {
     let wizard = ImportWizard::with_fixture(&project, file, offset).unwrap();
     let state = State { wizard, project, outcome: None, pending: None, _dir: dir };
-    egui_kittest::Harness::builder().with_size(egui::vec2(1100.0, 900.0)).with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_size(egui::vec2(1100.0, 900.0)).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| {
             if s.outcome.is_none() {
                 s.outcome = s.wizard.show(ui.ctx(), &mut s.project, s.pending);

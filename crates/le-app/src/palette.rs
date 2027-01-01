@@ -223,7 +223,6 @@ impl Palette {
 mod tests {
     use super::*;
     use crate::grid::DiffStep;
-    use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
     #[test]
@@ -313,7 +312,7 @@ mod tests {
 
     #[test]
     fn typing_and_enter_pick_a_command_and_show_its_key() {
-        let mut h = Harness::builder().with_size([800.0, 600.0]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([800.0, 600.0]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (p, got): &mut (Palette, Vec<Cmd>)| {
                 let keys = crate::keymap::get(ui.ctx());
                 got.extend(p.show(ui.ctx(), &keys, catalog::commands()));

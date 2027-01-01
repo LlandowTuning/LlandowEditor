@@ -156,14 +156,13 @@ impl DiffList {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
     #[test]
     fn the_list_filters_the_rows_and_shows_them_all_again() {
         let mut grid = HexGrid::new(le_core::Image::new(vec![0; 4096]));
         grid.image.write(0x40, &[1]);
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([900.0, 700.0])
             .build_ui_state(|ui, (list, grid): &mut (DiffList, HexGrid)| list.show(ui.ctx(), grid), (DiffList::default(), grid));
         h.state_mut().0.open = true;

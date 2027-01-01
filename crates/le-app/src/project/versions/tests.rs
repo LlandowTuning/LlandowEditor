@@ -28,7 +28,7 @@ fn scaled(size: egui::Vec2, scale: f32) -> egui_kittest::Harness<'static, State>
     let mut project = Project::create(&dir.join("v.ltproj"), "v", vec![0u8; 4096]).unwrap();
     project.write(0, 16, &[1, 2, 3]).unwrap();
     let state = State { ui: VersionsUi::default(), project, reloads: 0, requested_window: None, _dir: dir };
-    egui_kittest::Harness::builder().with_size(size).with_pixels_per_point(scale).with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_size(size).with_pixels_per_point(scale).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| match s.ui.show(ui.ctx(), Some(&mut s.project)) {
             Some(Effect::Reload) => s.reloads += 1,
             Some(Effect::ReloadWithProblem(message)) => {

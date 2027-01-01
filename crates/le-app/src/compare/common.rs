@@ -247,7 +247,6 @@ mod tests {
     /// cursors: the follower stays with the leader, it does not go back to its cursor.
     #[test]
     fn a_follower_scrolled_away_from_its_cursor_stays_where_the_leader_is() {
-        use egui_kittest::Harness;
         struct S {
             grids: [HexGrid; 2],
             plots: [Plot2D; 2],
@@ -257,7 +256,7 @@ mod tests {
             grids: [HexGrid::new(le_core::Image::new(bytes.clone())), HexGrid::new(le_core::Image::new(bytes))],
             plots: [Plot2D::default(), Plot2D::default()],
         };
-        let mut h = Harness::builder().with_size([900.0, 400.0]).build_ui_state(
+        let mut h = crate::test_harness().with_size([900.0, 400.0]).build_ui_state(
             |ui, s: &mut S| {
                 let full = ui.available_rect_before_wrap();
                 let half = Vec2::new(full.width(), full.height() / 2.0);

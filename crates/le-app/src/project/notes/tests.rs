@@ -38,7 +38,7 @@ fn harness() -> Harness<'static, State> {
     let bytes: Vec<u8> = (0..0x2000).map(|i| (i % 251) as u8).collect();
     let project = Project::create(&root, "N", bytes.clone()).unwrap();
     let state = State { grid: HexGrid::new(Image::new(bytes)), notes: NotesUi::default(), project: Some(project), markers: None, root };
-    let mut h = Harness::builder().with_size([1200.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| {
             s.grid.handle_keys(ui);
             s.grid.show(ui);

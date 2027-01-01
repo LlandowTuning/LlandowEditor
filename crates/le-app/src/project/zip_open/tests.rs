@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use le_core::project::Project;
 
 use super::archive::tests::{Entry, entry, zip_bytes};
@@ -203,7 +203,7 @@ fn the_window_lists_the_files_and_its_buttons_choose_them() {
         let zip = zipped(&dir, "reads.zip", &[entry("stock.bin", &[1; 4096]), entry("tuned.bin", &[2; 4096])]);
         a.drop_file(zip);
         wait(&mut a);
-        let mut h = Harness::builder()
+        let mut h = crate::test_harness()
             .with_size([900.0, 700.0])
             .with_context_setup(crate::theme::apply)
             .build_ui_state(|ui, a: &mut EditorWindow| a.show_zip(ui.ctx()), a);

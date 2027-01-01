@@ -28,7 +28,7 @@ fn a_secondary_window_uses_the_existing_account_and_receives_its_own_identificat
 }
 
 fn desktop(app: EditorWindow) -> Harness<'static, Windows> {
-    Harness::builder()
+    crate::test_harness()
         .with_size([1400., 900.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, w: &mut Windows| w.frame(ui, None), Windows::new(app))

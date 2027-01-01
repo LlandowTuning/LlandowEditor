@@ -1,5 +1,5 @@
 use super::*;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use le_core::project::VersionProps;
 
 fn recording(dir: &Path) -> PathBuf {
@@ -123,7 +123,7 @@ fn assignment_requires_explicit_acceptance_and_supports_open_only() {
     let p = Project::create(&root, "Test", vec![2; 32]).unwrap();
     let file = recording(t.path());
     let r = review(Request::file(&root, None, None, file));
-    let mut h = Harness::builder().with_size([860., 670.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([860., 670.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (r, choice): &mut (Review, Option<&'static str>)| {
             if let Some(answer) = r.draw(ui.ctx()) {
                 *choice = Some(match answer {

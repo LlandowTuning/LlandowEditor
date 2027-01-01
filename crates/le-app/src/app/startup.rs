@@ -200,17 +200,12 @@ pub(crate) fn run_app(extensions: Vec<Box<dyn ExtensionFactory>>) -> eframe::Res
                     Err(e) => Some(e),
                 }
             }
+            #[cfg(all(windows, target_arch = "x86_64"))]
             updates::Launch::Installed { path, from } => {
                 drop(inbox.take());
-                #[cfg(all(windows, target_arch = "x86_64"))]
                 match updates::start_installed(&path, &from) {
                     Ok(()) => return Ok(()),
                     Err(e) => Some(e),
-                }
-                #[cfg(not(all(windows, target_arch = "x86_64")))]
-                {
-                    let _ = (path, from);
-                    None
                 }
             }
             updates::Launch::Quit(why) => Some(why),

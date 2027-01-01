@@ -738,7 +738,7 @@ mod tests {
     }
 
     fn window() -> Harness<'static, Window> {
-        Harness::builder()
+        crate::test_harness()
             .with_size([680., 360.])
             .with_context_setup(crate::theme::apply)
             .build_ui_state(draw, Window { tab: 2, ..Window::default() })
@@ -746,13 +746,14 @@ mod tests {
 
     #[test]
     fn title_text_drags_and_maximises_but_buttons_never_drag_the_window() {
-        let mut h = Harness::builder().with_size([680., 360.]).with_step_dt(0.02).with_context_setup(crate::theme::apply).build_ui(|ui| {
-            chrome(ui, |ui| {
-                title_bar(ui, "Stage 1", &[("Bosch EDC17C64".into(), false)], |ui, _, _| {
-                    quick(ui, icon::SAVE, "Quick save", "Save", true);
+        let mut h =
+            crate::test_harness().with_size([680., 360.]).with_step_dt(0.02).with_context_setup(crate::theme::apply).build_ui(|ui| {
+                chrome(ui, |ui| {
+                    title_bar(ui, "Stage 1", &[("Bosch EDC17C64".into(), false)], |ui, _, _| {
+                        quick(ui, icon::SAVE, "Quick save", "Save", true);
+                    });
                 });
             });
-        });
         h.run();
         let ecu = h.get_by_label("Bosch EDC17C64").rect().center();
         let save = h.get_by_label("Quick save").rect().center();
@@ -801,7 +802,7 @@ mod tests {
 
     #[test]
     fn page_tabs_switch_pages_without_a_file_menu_or_collapse_command() {
-        let mut h = Harness::builder().with_size([420., 360.]).with_context_setup(crate::theme::apply).build_ui_state(
+        let mut h = crate::test_harness().with_size([420., 360.]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, selected: &mut u8| {
                 chrome(ui, |ui| {
                     title_bar(ui, "Workspace", &[], |_, _, _| {});
@@ -879,7 +880,7 @@ mod tests {
             .map(|(hex, _)| char::from_u32(u32::from_str_radix(hex, 16).unwrap()).unwrap())
             .collect();
         assert!(keys.len() >= 60 && keys.contains(&icon::SWITCH) && keys.contains(&icon::REMOVE), "{keys:?}");
-        let mut h = Harness::builder().with_size([400., 200.]).with_context_setup(crate::theme::apply).build_ui(move |ui| {
+        let mut h = crate::test_harness().with_size([400., 200.]).with_context_setup(crate::theme::apply).build_ui(move |ui| {
             let ink = ui.visuals().text_color();
             for (i, key) in keys.iter().enumerate() {
                 for (row, size) in [16., 32.].into_iter().enumerate() {

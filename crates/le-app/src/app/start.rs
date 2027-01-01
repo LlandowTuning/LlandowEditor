@@ -113,7 +113,6 @@ pub fn show(ui: &mut egui::Ui, problem: Option<&str>, recent: &[PathBuf]) -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
     #[test]
@@ -130,7 +129,7 @@ mod tests {
             ("Golf", Choice::Recent(0)),
             ("Astra", Choice::Recent(1)),
         ] {
-            let mut h = Harness::builder().with_size([900.0, 760.0]).with_context_setup(crate::theme::apply).build_ui_state(
+            let mut h = crate::test_harness().with_size([900.0, 760.0]).with_context_setup(crate::theme::apply).build_ui_state(
                 |ui, got: &mut Option<Choice>| {
                     if let Some(c) = show(
                         ui,
@@ -154,7 +153,7 @@ mod tests {
     #[test]
     fn render_start_window() {
         let out = std::env::var_os("LT_RENDER_DIR").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
-        let mut h = Harness::builder().with_size([900.0, 760.0]).with_context_setup(crate::theme::apply).build_ui(|ui| {
+        let mut h = crate::test_harness().with_size([900.0, 760.0]).with_context_setup(crate::theme::apply).build_ui(|ui| {
             show(ui, None, &["C:/P/Golf.ltproj".into(), "C:/P/Astra.ltproj".into()]);
         });
         h.run();

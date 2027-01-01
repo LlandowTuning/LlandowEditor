@@ -140,7 +140,7 @@ fn the_offer_after_a_new_project_is_on_unless_switched_off_and_is_kept() {
 
 #[test]
 fn the_banner_opens_the_window_and_not_now_puts_it_away() {
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::kittest::Queryable;
     let dir = TempDir::new("similar-banner");
     let own = project(&dir.0, "Own", stock(), 0);
     let ctx = egui::Context::default();
@@ -157,7 +157,7 @@ fn the_banner_opens_the_window_and_not_now_puts_it_away() {
         ..Default::default()
     };
     app.tools.similar = offered();
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1100., 700.])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.similar_maps(ui), app);

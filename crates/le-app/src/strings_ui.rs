@@ -230,7 +230,7 @@ mod tests {
     fn harness(bytes: Vec<u8>) -> Harness<'static, State> {
         let mut window = TextStrings::new(5);
         window.open = true;
-        Harness::builder().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+        crate::test_harness().with_size([1000., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
             |ui, (window, grid): &mut State| {
                 window.show(ui.ctx(), grid);
                 grid.show(ui);

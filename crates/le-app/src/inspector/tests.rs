@@ -53,7 +53,7 @@ fn past_the_end_of_the_file_there_is_no_value() {
 }
 
 fn panel(grid: HexGrid) -> Harness<'static, HexGrid> {
-    Harness::builder().with_size([900.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    crate::test_harness().with_size([900.0, 700.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, grid: &mut HexGrid| {
             show(ui, grid);
         },
@@ -89,7 +89,7 @@ fn the_panel_follows_the_cursor_and_a_click_copies() {
 fn the_command_shows_and_hides_the_panel_and_it_is_remembered() {
     let ctx = egui::Context::default();
     let app = crate::tests::app(&ctx);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1400.0, 900.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, app: &mut EditorWindow| app.frame(ui, None), app);

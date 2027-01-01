@@ -197,12 +197,9 @@ mod tests {
         let (ctx, repaints) = counted();
         let job = Background::spawn(&ctx, "lt-test-job", || std::thread::current().name().map(str::to_owned));
         assert_eq!(job.wait(LONG), Some(Ok(Some("lt-test-job".to_owned()))));
-        for _ in 0..500 {
-            if repaints.load(Ordering::SeqCst) > 0 {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(2));
-        }
+        // The worker sends the answer, requests a repaint, then drops the sender.
+        // Wait for disconnection before checking the repaint and polling again.
+        assert_eq!(job.wait(LONG), Some(Err(Failed::Stopped)));
         assert!(repaints.load(Ordering::SeqCst) > 0);
         assert_eq!(job.poll(), Some(Err(Failed::Stopped)));
     }

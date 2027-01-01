@@ -1,5 +1,5 @@
 use super::*;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use le_core::{DataMode, maps::Origin};
 
 pub(super) fn fixture(dir: &Path) -> (Project, Pack, Image) {
@@ -91,7 +91,7 @@ fn analyser_transport_reflects_remote_playback_and_collapses_for_narrow_windows(
             }
         });
     };
-    let mut h = Harness::builder().with_size([900., 300.]).build_ui_state(controls, (maps, None));
+    let mut h = crate::test_harness().with_size([900., 300.]).build_ui_state(controls, (maps, None));
     h.run();
     h.get_by_label("Run.csv");
     h.get_by_label("1.250 / 15.00 s");
@@ -111,7 +111,7 @@ fn analyser_transport_reflects_remote_playback_and_collapses_for_narrow_windows(
         following: true,
         name: "Test source".into(),
     });
-    let mut h = Harness::builder().with_size([320., 300.]).build_ui_state(controls, (maps, None));
+    let mut h = crate::test_harness().with_size([320., 300.]).build_ui_state(controls, (maps, None));
     h.run();
     h.get_by_label("Playback").click();
     h.run();
@@ -170,7 +170,7 @@ fn telemetry_is_read_only_and_rejects_stale_replies() {
     maps.receive(FromAnalyser::Overlay(sample.clone()));
     assert!(maps.windows[0].analysis.visible().is_some());
     let bytes = image.data().to_vec();
-    let mut h = Harness::builder().with_size([1100., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1100., 800.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (maps, p, grid): &mut (MapsUi, Project, crate::HexGrid)| maps.windows(ui.ctx(), Some(p), grid),
         (maps, p, crate::HexGrid::new(image)),
     );

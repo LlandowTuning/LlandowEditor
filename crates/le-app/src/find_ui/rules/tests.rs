@@ -1,6 +1,5 @@
 use super::*;
 use crate::services::extensions::tests::TempDir;
-use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
 fn rule(text: &str, folder: &str, note: &str) -> Rule {
@@ -208,7 +207,7 @@ fn the_find_window_loads_from_a_folder_and_imports_after_the_review() {
     d.open();
     d.rules.path = Some(path.clone());
     let grid = HexGrid::new(le_core::Image::new(vec![0x12; 64]));
-    let mut h = Harness::builder().with_size([1200., 1400.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200., 1400.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, (d, grid): &mut (FindDialog, HexGrid)| {
             d.show(ui.ctx(), grid, &[], &HashSet::new(), &[], None);
             grid.show(ui);

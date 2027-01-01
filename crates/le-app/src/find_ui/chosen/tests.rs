@@ -47,7 +47,7 @@ fn harness() -> Harness<'static, State> {
     dialog.set_text("99");
     let mut grid = HexGrid::new(Image::new(image()));
     grid.view.mode = DataMode::U8;
-    let mut h = Harness::builder().with_size([1200.0, 1100.0]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1200.0, 1100.0]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, s: &mut State| {
             let packs: Vec<(&Pack, bool)> = s.packs.iter().map(|p| (p, true)).collect();
             s.dialog.set_pack_generation(Some(s.generation));

@@ -3,7 +3,7 @@ use super::super::runner::{self, tests::finished_text};
 use super::jobs::{Job, Listed, Progress, Row, Updating, What, plan};
 use crate::services::extensions::tests::TempDir;
 use eframe::egui;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use le_core::index::keys;
 use le_core::project::{Project, SUMMARY, VERSIONS};
 use std::collections::BTreeMap;
@@ -77,7 +77,7 @@ fn the_preview_changes_nothing_and_start_does_what_it_showed() {
     let dir = TempDir::new("update-window");
     let (a, b) = (older(&dir, "a", Some("Audi")), older(&dir, "b", None));
     fs::remove_file(b.join(SUMMARY)).unwrap();
-    let mut h = Harness::builder().with_size([900., 900.]).with_context_setup(crate::theme::apply).build_ui(|ui| {
+    let mut h = crate::test_harness().with_size([900., 900.]).with_context_setup(crate::theme::apply).build_ui(|ui| {
         super::show(ui.ctx());
         runner::show(ui.ctx());
     });

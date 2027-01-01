@@ -5,7 +5,7 @@ use egui_kittest::kittest::Queryable;
 
 fn harness(len: usize) -> Harness<'static, HexGrid> {
     let bytes: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
-    let mut h = Harness::builder().with_size([1000.0, 600.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 600.0]).build_ui_state(
         |ui, grid: &mut HexGrid| {
             grid.handle_keys(ui);
             grid.show(ui);

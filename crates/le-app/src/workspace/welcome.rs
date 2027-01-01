@@ -171,7 +171,7 @@ fn footer(ui: &mut Ui, settings: &mut Settings, size: f32, stacked: bool) -> boo
 #[test]
 fn render_welcome_poster() {
     let Some(dir) = std::env::var_os("LT_RENDER_DIR").map(std::path::PathBuf::from) else { return };
-    let mut h = egui_kittest::Harness::builder().with_size([1122., 1402.]).with_context_setup(crate::theme::apply).build_ui_state(
+    let mut h = crate::test_harness().with_size([1122., 1402.]).with_context_setup(crate::theme::apply).build_ui_state(
         |ui, art: &mut Option<Welcome>| {
             let rect = ui.ctx().content_rect();
             ui.set_clip_rect(rect);

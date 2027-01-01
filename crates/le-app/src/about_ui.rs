@@ -302,7 +302,7 @@ mod tests {
     fn harness(page: Page, standing: Option<&'static str>) -> egui_kittest::Harness<'static, AboutUi> {
         let mut about = AboutUi::default();
         about.open_at(page);
-        let mut h = egui_kittest::Harness::builder()
+        let mut h = crate::test_harness()
             .with_size(egui::vec2(900.0, 900.0))
             .with_context_setup(crate::theme::apply)
             .build_ui_state(move |ui, about: &mut AboutUi| about.show(ui.ctx(), standing), about);
@@ -332,7 +332,7 @@ mod tests {
             ..Default::default()
         };
         about.open_at(Page::About);
-        let mut h = egui_kittest::Harness::builder()
+        let mut h = crate::test_harness()
             .with_size(egui::vec2(900.0, 900.0))
             .with_context_setup(crate::theme::apply)
             .build_ui_state(|ui, about: &mut AboutUi| about.show(ui.ctx(), None), about);
@@ -351,7 +351,7 @@ mod tests {
             ..Default::default()
         };
         about.open_at(Page::About);
-        let mut h = egui_kittest::Harness::builder()
+        let mut h = crate::test_harness()
             .with_size(egui::vec2(900.0, 900.0))
             .with_context_setup(crate::theme::apply)
             .build_ui_state(|ui, about: &mut AboutUi| about.show(ui.ctx(), None), about);

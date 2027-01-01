@@ -773,7 +773,7 @@ mod tests {
         let tools = Tools::default();
         view.mark = true;
         view.place(2, (1, 1), false);
-        let mut h = egui_kittest::Harness::builder().with_size([900.0, 500.0]).build_ui(move |ui| {
+        let mut h = crate::test_harness().with_size([900.0, 500.0]).build_ui(move |ui| {
             view.show(ui.ctx(), &project, &mut grid, &tools);
         });
         h.run_steps(3);

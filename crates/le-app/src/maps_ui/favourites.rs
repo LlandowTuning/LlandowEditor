@@ -459,7 +459,7 @@ mod guard_tests {
         grid.advanced.refresh(Some(&p), &prefs);
         grid.set_mode(DataMode::U8);
         grid.editing = true;
-        let mut h = egui_kittest::Harness::builder().build_ui_state(|ui, g: &mut crate::grid::HexGrid| g.handle_keys(ui), grid);
+        let mut h = crate::test_harness().build_ui_state(|ui, g: &mut crate::grid::HexGrid| g.handle_keys(ui), grid);
         // Even a matching 01 after a refused digit must not advance into the next byte.
         for batch in ["ABCD", "A01CD", "021CD"] {
             h.state_mut().move_cursor(3, false);

@@ -48,7 +48,7 @@ fn editor(project: Project) -> App {
     let mut a = app(&ctx);
     a.install_project(project, Instant::now(), None, None);
     search_inside_maps(&mut a.tools.find);
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1200.0, 900.0])
         .with_context_setup(crate::theme::apply)
         .build_ui_state(|ui, a: &mut EditorWindow| a.frame(ui, None), a);

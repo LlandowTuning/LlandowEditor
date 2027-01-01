@@ -8,7 +8,7 @@ type App = (HexGrid, Plot2D);
 
 fn harness(len: usize) -> Harness<'static, App> {
     let bytes: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).build_ui_state(
         |ui, (grid, plot): &mut App| show_linked(ui, grid, Some(plot)),
         (HexGrid::new(Image::new(bytes)), Plot2D::default()),
     );
@@ -186,7 +186,7 @@ fn double_click_opens_the_map_under_the_trace_or_caption_only() {
         step: 2,
         potential: false,
     });
-    let mut h = Harness::builder()
+    let mut h = crate::test_harness()
         .with_size([1000., 700.])
         .with_step_dt(0.1)
         .with_context_setup(crate::theme::apply)
@@ -528,7 +528,7 @@ fn fit_scales_to_the_values_in_the_window() {
 fn a_window_over_the_scrollbar_keeps_its_drags_to_itself() {
     // A window lying over the plot's scrollbar, as the define dialog did on 10 Dec.
     let bytes: Vec<u8> = (0..1usize << 20).map(|i| (i % 251) as u8).collect();
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).build_ui_state(
         |ui, (grid, plot): &mut App| {
             show_linked(ui, grid, Some(plot));
             let bar = plot.bar_area;
@@ -551,7 +551,7 @@ fn a_window_over_the_scrollbar_keeps_its_drags_to_itself() {
 #[test]
 fn a_width_change_keeps_the_cursor_in_place_on_the_plot() {
     let bytes: Vec<u8> = (0..1usize << 20).map(|i| (i % 251) as u8).collect();
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).build_ui_state(
         |ui, (grid, plot): &mut App| show_linked(ui, grid, Some(plot)),
         (HexGrid::new(Image::new(bytes)), Plot2D::default()),
     );
@@ -582,7 +582,7 @@ fn a_width_change_keeps_the_cursor_in_place_on_the_plot() {
 #[test]
 fn a_jump_puts_the_selection_in_the_middle() {
     let bytes: Vec<u8> = (0..1usize << 20).map(|i| (i % 251) as u8).collect();
-    let mut h = Harness::builder().with_size([1000.0, 700.0]).build_ui_state(
+    let mut h = crate::test_harness().with_size([1000.0, 700.0]).build_ui_state(
         |ui, (grid, plot): &mut App| show_linked(ui, grid, Some(plot)),
         (HexGrid::new(Image::new(bytes)), Plot2D::default()),
     );

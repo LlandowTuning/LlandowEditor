@@ -20,6 +20,7 @@ pub(crate) enum Verb {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Refused {
     /// No program on this computer offers to print a PDF.
+    #[cfg(any(test, all(windows, target_arch = "x86_64")))]
     NoPrintCommand,
     Failed(String),
 }
@@ -35,12 +36,14 @@ const KEPT: Duration = Duration::from_secs(24 * 60 * 60);
 /// and the words say so.
 pub(crate) fn hand_off(file: &Path, can_print: bool, mut run: impl FnMut(&Path, Verb) -> Result<(), Refused>) -> Result<String, String> {
     let words = |e| match e {
+        #[cfg(any(test, all(windows, target_arch = "x86_64")))]
         Refused::NoPrintCommand => "The system has no program that opens a PDF. Use Save as PDF… instead.".to_string(),
         Refused::Failed(why) => why,
     };
     if can_print {
         match run(file, Verb::Print) {
             Ok(()) => return Ok("Sent to the system to print.".into()),
+            #[cfg(any(test, all(windows, target_arch = "x86_64")))]
             Err(Refused::NoPrintCommand) => {
                 run(file, Verb::Open).map_err(words)?;
                 return Ok("Your PDF viewer has no print command, so the PDF was opened. Print it from there.".into());

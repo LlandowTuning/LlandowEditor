@@ -988,7 +988,7 @@ mod clipboard_tests {
 
     fn harness() -> ClipboardHarness {
         let app = crate::tests::app(&egui::Context::default());
-        Harness::builder().with_size([1200.0, 800.0]).with_context_setup(theme::apply).build_ui_state(
+        crate::test_harness().with_size([1200.0, 800.0]).with_context_setup(theme::apply).build_ui_state(
             |ui, (app, cmd): &mut (EditorWindow, Option<Cmd>)| {
                 app.frame(ui, None);
                 if let Some(cmd) = cmd.take() {
