@@ -154,7 +154,7 @@ fn display_units_are_window_local_and_entry_and_paste_use_the_shown_unit() {
     h.event(egui::Event::Paste("170 190".into()));
     h.run();
     assert_eq!(&h.state().grid.image.data()[0x80..0x84], &[170, 190, 140, 160]);
-    h.get_by_label("Checkpoint ✓").click();
+    h.get_by_label("Checkpoint ✔").click();
     h.run();
     h.get_by_label("Restore checkpoint").click();
     h.run();

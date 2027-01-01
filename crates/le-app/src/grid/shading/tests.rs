@@ -33,7 +33,9 @@ fn shown(mut grid: HexGrid) -> Harness<'static, HexGrid> {
 
 /// The colour the value of the cell at `offset` is written in.
 fn ink(h: &Harness<'static, HexGrid>, offset: usize) -> Color32 {
-    let at = h.state().cell_center(offset).expect("on screen");
+    // The value is below the lane for map names, where the row has one: how far
+    // its ink reaches towards the middle of the row depends on the font.
+    let at = h.state().cell_center(offset).expect("on screen") + eframe::egui::vec2(0.0, h.state().tag_lane * 0.5);
     h.output()
         .shapes
         .iter()
@@ -499,7 +501,8 @@ fn the_lines_and_the_change_mark_keep_clear_of_each_other_and_of_the_digits() {
             let digits = t.visual_bounding_rect();
             if area.contains(digits.center()) {
                 for bar in probe::bars(&h.output().shapes, area, OUTLINE, crate::theme::pal().accent) {
-                    let beside = bar.right() <= digits.left() + 0.3 || bar.left() >= digits.right() - 0.3;
+                    // The ink's bounds are rounded out to whole pixels, so up to half a pixel is not ink.
+                    let beside = bar.right() <= digits.left() + 0.8 || bar.left() >= digits.right() - 0.8;
                     assert!(beside || bar.height() < bar.width(), "zoom {zoom}: {bar:?} runs under {digits:?}");
                 }
             }

@@ -103,7 +103,7 @@ pub(super) fn menu(ui: &mut Ui, map: &MapDef, win: &mut MapWindow, generation: u
     let label = match win.units.selected[0] {
         Some(u) => format!("Units · {u}"),
         None if win.units.alternative() => format!("Scale · {}", win.units.scale.chars().take(14).collect::<String>()),
-        None if win.units.selected != [None; 3] => "Units ✓".into(),
+        None if win.units.selected != [None; 3] => "Units ✔".into(),
         None if !has_units => "Scale".into(),
         None => "Units".into(),
     };

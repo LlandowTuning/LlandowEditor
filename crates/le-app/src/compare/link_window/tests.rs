@@ -380,7 +380,7 @@ fn map_filter_popup_and_chip_filter_both_projects_by_their_own_definitions() {
     h.get_by_label("Boost target B");
     assert!(h.query_by_label("Torque limit B").is_none());
     assert!(h.query_by_label("Boost target A").is_none());
-    h.get_by_label_contains("✕").click();
+    h.get_by_label_contains("✖").click();
     h.run();
     h.get_by_label("Torque limit B");
     h.get_by_label("Boost target A");

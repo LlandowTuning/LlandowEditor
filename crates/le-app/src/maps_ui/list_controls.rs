@@ -53,7 +53,7 @@ impl MapListControls {
         });
         if self.personal_view != favourites::View::All {
             let label = if self.personal_view == favourites::View::Favourites { "Favourites" } else { "Simple" };
-            if ui.small_button(format!("{label}  ✕")).on_hover_text("Show all maps").clicked() {
+            if ui.small_button(format!("{label}  ✖")).on_hover_text("Show all maps").clicked() {
                 self.personal_view = favourites::View::All;
             }
         }
@@ -565,7 +565,7 @@ fn filter_chips(ui: &mut Ui, f: &mut crate::maps_ui::filter::Filter, hidden: usi
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(4.0, 3.0);
         for (text, which) in chips {
-            let label = format!("{text}  ✕");
+            let label = format!("{text}  ✖");
             let r = ui.add(
                 egui::Button::new(egui::RichText::new(label).size(11.0).color(ink_on(palette.accent, palette.select)))
                     .fill(ui.visuals().selection.bg_fill)

@@ -6,7 +6,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-egui = { version = "0.38", features = ["default_fonts"] }
+# The symbol fonts (Noto Emoji, emoji-icon-font) have the gear, tick and cross
+# of the editor's own text. egui 0.38 leaves them out unless asked.
+egui = { version = "0.38", features = ["default_fonts", "monochrome_emoji_fonts"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

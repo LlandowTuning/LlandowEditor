@@ -226,7 +226,8 @@ jobs:
             echo "::warning::LINUX_SIGNING_KEY is not set: the checksums are not signed"; exit 0
           fi
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
-          mkdir -m 700 -p "$GNUPGHOME"
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
           printf '%s' "$LINUX_SIGNING_KEY" | gpg --batch --import
           printf '%s' "$LINUX_SIGNING_KEY_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
             --armor --detach-sign --output dist/SHA256SUMS-linux.asc dist/SHA256SUMS-linux

@@ -48,6 +48,7 @@ pub(crate) struct Chip {
     pub(crate) tone: Tone,
 }
 
+#[cfg_attr(not(test), derive(Default))]
 pub(super) struct Recheck {
     /// The last finished check with the bytes it read, until another check begins.
     kept: Option<Kept>,
@@ -65,17 +66,11 @@ pub(super) struct Recheck {
     pub(super) clock: Instant,
 }
 
+// Only the test build has the clock, which has no default of its own.
+#[cfg(test)]
 impl Default for Recheck {
     fn default() -> Self {
-        Recheck {
-            kept: None,
-            stale: false,
-            edited: None,
-            seen: None,
-            own: false,
-            #[cfg(test)]
-            clock: Instant::now(),
-        }
+        Recheck { kept: None, stale: false, edited: None, seen: None, own: false, clock: Instant::now() }
     }
 }
 

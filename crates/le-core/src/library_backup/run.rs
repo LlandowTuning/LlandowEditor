@@ -667,7 +667,7 @@ impl Runner<'_> {
             self.list_history(Some(&unit.name), &moves)?;
         }
         for moved in &moves {
-            if let Err(why) = self.to_history(&moved.path)? {
+            if let Err(why) = self.move_to_history(&moved.path)? {
                 return Ok(Outcome::Later(why));
             }
         }
@@ -744,7 +744,7 @@ impl Runner<'_> {
 
     /// Move the backup's copy of `rel` to this run's history folder. The inner
     /// error is a reason the file was left where it is.
-    fn to_history(&mut self, rel: &str) -> Result<Result<(), String>, Error> {
+    fn move_to_history(&mut self, rel: &str) -> Result<Result<(), String>, Error> {
         let Some(dir) = self.history_dir.clone() else { return Ok(Err("this run has no history folder".into())) };
         match real_dirs(&dir, parent_rel(rel)) {
             Ok(_) => {}
@@ -840,7 +840,7 @@ impl Runner<'_> {
             self.list_history(None, &moves)?;
         }
         for moved in moves {
-            match self.to_history(&moved.path)? {
+            match self.move_to_history(&moved.path)? {
                 Ok(()) => forget.push(moved.path),
                 Err(why) => listed(&mut self.report.problems, format!("{} is gone from the projects folder, but {why}.", moved.path)),
             }

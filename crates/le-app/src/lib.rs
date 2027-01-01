@@ -54,7 +54,19 @@ mod strings_ui;
 mod updates;
 mod whats_new;
 pub(crate) const BUILD: &str = env!("LE_BUILD_VERSION");
+#[cfg(any(not(test), feature = "render-tests"))]
 use le_ui::theme;
+/// The look as the tests get it: with the fonts that are built in and none of
+/// Windows', so a symbol that only a Windows font has fails a test on Windows
+/// too. The picture tests keep the Windows fonts, to show what a user sees.
+#[cfg(all(test, not(feature = "render-tests")))]
+mod theme {
+    pub(crate) use le_ui::theme::*;
+
+    pub(crate) fn apply(ctx: &eframe::egui::Context) {
+        apply_built_in_fonts(ctx);
+    }
+}
 mod maps_ui;
 mod nav;
 mod palette;

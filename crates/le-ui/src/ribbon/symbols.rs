@@ -115,6 +115,14 @@ pub(super) fn paint(p: &Painter, centre: Pos2, symbol: char, size: f32, ink: Col
             c.line(&[(22., 16.5), (3., 16.5)]);
             c.line(&[(7.5, 12.), (3., 16.5), (7.5, 21.)]);
         }
+        icon::SWITCH => {
+            // Two arrows that pass each other, with solid heads to tell them from SYNC.
+            c.line(&[(3.5, 8.), (16., 8.)]);
+            c.line(&[(20.5, 16.), (8., 16.)]);
+            for head in [[(15.5, 3.5), (21.5, 8.), (15.5, 12.5)], [(8.5, 11.5), (2.5, 16.), (8.5, 20.5)]] {
+                c.p.add(Shape::convex_polygon(c.points(&head), c.stroke.color, Stroke::NONE));
+            }
+        }
         icon::PLUGINS => {
             for x in [9., 15.] {
                 c.line(&[(x, 2.), (x, 8.)]);

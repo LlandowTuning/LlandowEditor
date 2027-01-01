@@ -1,7 +1,7 @@
 use super::*;
 
 fn checkpoint(h: &mut egui_kittest::Harness<'static, State>, action: &str) {
-    let menu = if action == "Set checkpoint" { "Checkpoint" } else { "Checkpoint ✓" };
+    let menu = if action == "Set checkpoint" { "Checkpoint" } else { "Checkpoint ✔" };
     h.get_by_label(menu).click();
     h.run();
     #[cfg(feature = "render-tests")]
@@ -117,7 +117,7 @@ fn checkpoint_lists_only_the_axes_sharing_changed_breakpoints_before_restore() {
     let s = h.state_mut();
     s.grid.commit(Proposal::bytes(&s.grid.image, 0x22, &[90, 91], "edit X").unwrap());
     settle(s);
-    h.get_by_label("Checkpoint ✓").click();
+    h.get_by_label("Checkpoint ✔").click();
     h.run();
     assert_eq!(h.get_all_by_label("Other · Pressure (Y axis)").count(), 1);
     assert!(h.query_by_label("Other · Pressure (X axis)").is_none());
@@ -126,7 +126,7 @@ fn checkpoint_lists_only_the_axes_sharing_changed_breakpoints_before_restore() {
     h.get_by_label("Restore checkpoint").click();
     h.run();
     assert_eq!(&h.state().project.working(0).unwrap()[0x22..0x24], &[0x22, 0x23]);
-    h.get_by_label("Checkpoint ✓").click();
+    h.get_by_label("Checkpoint ✔").click();
     h.run();
     assert!(h.query_by_label_contains("Restoring shared axes").is_none());
     assert!(h.query_by_label_contains("Other · Pressure").is_none());

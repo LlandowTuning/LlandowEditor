@@ -134,7 +134,7 @@ fn the_native_provider_stays_the_first_choice_beside_a_plugin_detector() {
     open_sheet(&mut h, chosen.clone());
     approve(&mut h);
     finish(&mut h);
-    assert_eq!(*calls.lock().unwrap(), [chosen.clone()]);
+    assert_eq!(*calls.lock().unwrap(), std::slice::from_ref(&chosen));
     assert!(ff_pack(&h).is_none());
 
     // The list names both and says where each runs. The plugin has to be picked.

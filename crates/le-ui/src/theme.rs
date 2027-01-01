@@ -14,6 +14,11 @@
 //! icons then come from a small bundled font, LT Icons (MIT, built from
 //! emoji-icon-font by packaging/fonts/build_icons.py), which has a glyph at
 //! each Segoe MDL2 code point the app uses.
+//!
+//! Every character the editor's own text uses must be in a font that is built
+//! in (Ubuntu-Light, Hack, Noto Emoji, emoji-icon-font, LT Icons), because
+//! only Windows has the Windows fonts. Tests therefore get the built-in fonts
+//! alone ([`apply_built_in_fonts`]), on Windows too.
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -673,7 +678,16 @@ pub fn from_hex(s: &str) -> Option<Color32> {
 
 /// Apply the light look at the normal size to the whole app, fonts included.
 pub fn apply(ctx: &egui::Context) {
-    ctx.set_fonts(fonts());
+    // This crate's own tests get the built-in fonts alone, like every other test.
+    ctx.set_fonts(fonts(!cfg!(test)));
+    apply_look(ctx, ThemeKind::Light, BODY_SIZE);
+}
+
+/// [`apply`] for a test: with the fonts that are built in and none of Windows'.
+/// egui_kittest fails a test that draws a character no font has, so a symbol
+/// that only a Windows font has fails on Windows as it would on macOS and Linux.
+pub fn apply_built_in_fonts(ctx: &egui::Context) {
+    ctx.set_fonts(fonts(false));
     apply_look(ctx, ThemeKind::Light, BODY_SIZE);
 }
 
@@ -749,11 +763,20 @@ pub fn apply_look(ctx: &egui::Context, kind: ThemeKind, body: f32) {
 /// The bundled icon font: a glyph at every Segoe MDL2 code point the app uses.
 const LT_ICONS: &str = "LT Icons";
 const LT_ICONS_TTF: &[u8] = include_bytes!("../../../packaging/fonts/lt-icons.ttf");
+/// egui's name for its monospace font.
+const HACK: &str = "Hack";
 
-fn fonts() -> FontDefinitions {
+/// The fonts of the look: the built-in ones, with the Windows fonts in front
+/// of them when `windows_fonts` is set and they are there.
+fn fonts(windows_fonts: bool) -> FontDefinitions {
     let mut fonts = FontDefinitions::default();
+    // Ubuntu-Light has no arrows, triangles or filled circle, and Hack has.
+    // Last in the list, it changes nothing that another font can draw.
+    if fonts.font_data.contains_key(HACK) {
+        fonts.families.entry(FontFamily::Proportional).or_default().push(HACK.into());
+    }
     // Only Windows has these fonts: elsewhere no folder is looked in.
-    let dir = cfg!(windows)
+    let dir = (windows_fonts && cfg!(windows))
         .then(|| std::env::var_os("WINDIR").map(std::path::PathBuf::from).unwrap_or_else(|| "C:\\Windows".into()).join("Fonts"));
     let read = |file: &str| dir.as_ref().and_then(|d| std::fs::read(d.join(file)).ok());
     let mut add = |name: &str, file: &str, family: FontFamily| {
@@ -991,7 +1014,7 @@ mod tests {
         // The bundled font alone, as on macOS and Linux, covers each icon the
         // ribbon, the title bar and the map list draw.
         use egui::{FontData, FontDefinitions, FontFamily, FontId};
-        assert!(super::fonts().families[&FontFamily::Name("icons".into())].iter().any(|f| f == super::LT_ICONS));
+        assert!(super::fonts(true).families[&FontFamily::Name("icons".into())].iter().any(|f| f == super::LT_ICONS));
         let mut defs = FontDefinitions::default();
         defs.font_data.insert(super::LT_ICONS.into(), FontData::from_static(super::LT_ICONS_TTF).into());
         defs.families.insert(FontFamily::Name("only-bundled".into()), vec![super::LT_ICONS.into()]);
@@ -1008,6 +1031,25 @@ mod tests {
             '\u{E72C}', '\u{E787}', '\u{E738}',
         ] {
             assert!(ctx.fonts_mut(|f| f.has_glyph(&id, c)), "no glyph for U+{:04X}", c as u32);
+        }
+    }
+
+    #[test]
+    fn the_built_in_fonts_draw_the_symbols_of_the_editors_own_text() {
+        // What a test, macOS and Linux have: no font from the Windows folder.
+        use egui::{FontFamily, FontId};
+        let fonts = super::fonts(false);
+        assert!(!fonts.font_data.keys().any(|name| name.starts_with("Segoe") || name == "Consolas"), "{:?}", fonts.font_data.keys());
+        let ctx = egui::Context::default();
+        ctx.set_fonts(fonts);
+        ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
+        for family in
+            [FontFamily::Proportional, FontFamily::Monospace, FontFamily::Name("semibold".into()), FontFamily::Name("icons".into())]
+        {
+            let id = FontId::new(14.0, family);
+            for c in "→←↑↓↔▶◀▲▼▸●⚙✔✖⌘·…—×−Δ°µ≤≥≠≈".chars() {
+                assert!(ctx.fonts_mut(|f| f.has_glyph(&id, c)), "no glyph for {c} (U+{:04X}) in {:?}", c as u32, id.family);
+            }
         }
     }
 

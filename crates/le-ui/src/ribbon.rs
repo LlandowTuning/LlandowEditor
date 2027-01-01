@@ -22,6 +22,7 @@ pub mod icon {
     pub const COLUMNS: char = '\u{F0008}';
     pub const MAP: char = '\u{F0009}';
     pub const FIND_MAPS: char = '\u{F000A}';
+    pub const SWITCH: char = '\u{F000B}';
     // Existing commands keep their Segoe MDL2 keys.
     pub const APP: char = '\u{E9D9}';
     pub const OPEN: char = '\u{E8E5}';
@@ -58,7 +59,6 @@ pub mod icon {
     pub const ZOOM_OUT: char = '\u{E71F}';
     pub const HISTORY: char = '\u{E81C}';
     pub const FOLDER_OPEN: char = '\u{E838}';
-    pub const SWITCH: char = '\u{E8AB}';
     // The project list and its details panel.
     pub const CAR: char = '\u{E804}';
     pub const ENGINE: char = '\u{E945}';
@@ -865,5 +865,28 @@ mod tests {
         h.run();
         assert!(!h.state().file);
         assert_eq!(h.state().action, None);
+    }
+
+    #[test]
+    fn every_icon_is_drawn_without_the_windows_fonts() {
+        // The keys are read from this file, so a new one cannot be left out.
+        // Each is a drawing of ours or a glyph of the bundled LT Icons font:
+        // the harness panics on a character that no built-in font has.
+        let keys: Vec<char> = include_str!("ribbon.rs")
+            .lines()
+            .filter(|line| line.trim_start().starts_with("pub const "))
+            .filter_map(|line| line.split_once(": char = '\\u{")?.1.split_once('}'))
+            .map(|(hex, _)| char::from_u32(u32::from_str_radix(hex, 16).unwrap()).unwrap())
+            .collect();
+        assert!(keys.len() >= 60 && keys.contains(&icon::SWITCH) && keys.contains(&icon::REMOVE), "{keys:?}");
+        let mut h = Harness::builder().with_size([400., 200.]).with_context_setup(crate::theme::apply).build_ui(move |ui| {
+            let ink = ui.visuals().text_color();
+            for (i, key) in keys.iter().enumerate() {
+                for (row, size) in [16., 32.].into_iter().enumerate() {
+                    paint_icon(ui, Pos2::new(20. + 40. * (i % 9) as f32, 20. + 40. * row as f32), *key, size, ink);
+                }
+            }
+        });
+        h.run();
     }
 }

@@ -152,8 +152,18 @@ The ribbon and map list draw icons at Segoe MDL2 Assets code points. Windows has
 that font; elsewhere `packaging/fonts/lt-icons.ttf` (MIT, built from emoji-icon-font
 by `packaging/fonts/build_icons.py`) puts a glyph with the same meaning at each of
 those code points. When an icon is added to `chrome.rs` or `maps_ui.rs`, add its
-code point to `build_icons.py` and rebuild the font; the test
-`theme::tests::every_icon_has_a_glyph_without_the_windows_fonts` fails until then.
+code point to `build_icons.py` and rebuild the font, or give it a drawing in
+`crates/le-ui/src/ribbon/symbols.rs`; the tests
+`theme::tests::every_icon_has_a_glyph_without_the_windows_fonts` and
+`ribbon::tests::every_icon_is_drawn_without_the_windows_fonts` fail until then.
+
+Text may use only characters that a built-in font has: egui's Ubuntu-Light, Hack,
+Noto Emoji and emoji-icon-font, or LT Icons. The Windows fonts have many more
+symbols (`✓`, `✕`), which macOS and Linux would show as empty boxes. The tests
+therefore run with the built-in fonts alone, on Windows too
+(`le_ui::theme::apply_built_in_fonts`), and fail when a window draws a character
+that none of them has. Only the picture tests (`--features render-tests`) keep
+the Windows fonts.
 
 ## Checking other platforms from Windows
 

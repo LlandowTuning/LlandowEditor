@@ -18,7 +18,7 @@ pub(super) fn menu(
     }
     let key = (win.pack_id.clone(), win.map_id.clone());
     let saved = points.contains_key(&key);
-    let label = if saved { "Checkpoint ✓" } else { "Checkpoint" };
+    let label = if saved { "Checkpoint ✔" } else { "Checkpoint" };
     let button = ui.button(label).on_hover_text("Keep a temporary restore point for this map without changing the project Original");
     let mut took = button.clicked();
     egui::Popup::menu(&button).show(|ui| {

@@ -8,6 +8,9 @@ use le_core::index::{ColumnFilter, Tab};
 use std::path::PathBuf;
 
 const EXPORT_LIST: &str = "Export list as CSV…";
+const BATCH_EXPORT: &str = "Batch export…";
+const SEARCH_VERSIONS: &str = "Search versions…";
+const UPDATE_PROJECTS: &str = "Update projects…";
 
 // Match the icon and horizontal padding in kit::command. Measure at the user's font size.
 fn button_width(ui: &egui::Ui, label: &str) -> f32 {
@@ -303,22 +306,29 @@ impl Browser {
             {
                 self.export_list();
             }
+            // The library tools take a row of their own where they would otherwise
+            // be drawn over the list's buttons (a narrow window, a wide font).
+            let tools = [BATCH_EXPORT, SEARCH_VERSIONS, UPDATE_PROJECTS].map(|label| button_width(ui, label)).iter().sum::<f32>() + gap * 2.0;
+            if ui.available_size_before_wrap().x < tools {
+                ui.end_row();
+                ui.set_row_height(ui.spacing().interact_size.y);
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // The library tools work across every project: apart from the list's own search.
                 let library = self.live || self.root.is_some();
-                if command(ui, icon::DOCUMENT, "Batch export…", false, library)
+                if command(ui, icon::DOCUMENT, BATCH_EXPORT, false, library)
                     .on_hover_text("Export versions of several projects in one go")
                     .clicked()
                 {
                     self.open_library(ui.ctx(), true);
                 }
-                if command(ui, icon::VERSIONS, "Search versions…", false, library)
+                if command(ui, icon::VERSIONS, SEARCH_VERSIONS, false, library)
                     .on_hover_text("Search the versions inside every project, not only the project list")
                     .clicked()
                 {
                     self.open_library(ui.ctx(), false);
                 }
-                if command(ui, icon::CHECK, "Update projects…", false, library)
+                if command(ui, icon::CHECK, UPDATE_PROJECTS, false, library)
                     .on_hover_text("Check and update the listed projects in one pass, after a preview")
                     .clicked()
                 {

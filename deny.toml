@@ -72,6 +72,20 @@ ignore = [
     # still needs quick-xml 0.37; remove both entries when it moves on.
     "RUSTSEC-2026-0194",
     "RUSTSEC-2026-0195",
+    # zbus 4.4 and zvariant 4.2 (Linux only, through keyring 3 and its
+    # secret-service 4, which store a plugin's saved secrets in the desktop
+    # keyring): a hostile message on the D-Bus session bus can cut the program
+    # off from the bus, use up its memory or make it panic. The editor only talks
+    # to the user's own session bus, so this needs a hostile program already
+    # running as that user, and the worst case is that saved plugin secrets
+    # cannot be read or the editor closes. There is no fixed zbus 4; keyring 3.6
+    # is the newest stable release and still needs it. The zbus 5 line used by
+    # the accessibility crates is on a fixed version. Remove these four entries
+    # when keyring moves to a secret-service that uses zbus 5.19.3 or later.
+    "RUSTSEC-2026-0724",
+    "RUSTSEC-2026-0740",
+    "RUSTSEC-2026-0741",
+    "RUSTSEC-2026-0752",
 ]
 
 [bans]

@@ -294,7 +294,7 @@ fn the_check_finds_a_damaged_and_a_missing_file_and_the_next_run_copies_them_aga
     fs::remove_file(join_rel(&backup.join(CURRENT), CLIENTS)).unwrap();
     let report = check(&backup, &Progress::default()).unwrap();
     assert!(!report.good());
-    assert_eq!(report.damaged, [project_json.clone()]);
+    assert_eq!(report.damaged, [project_json.as_str()]);
     assert_eq!(report.missing, [CLIENTS]);
 
     // The next run copies both again. The damaged copy is kept in history, not thrown away.

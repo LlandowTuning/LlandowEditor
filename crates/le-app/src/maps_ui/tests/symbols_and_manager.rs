@@ -545,7 +545,7 @@ fn the_filter_buttons_hide_maps_and_off_shows_them_again() {
     assert!(h.query_by_label(&name).is_none(), "hidden by Content: only 0");
     h.run();
     assert!(h.query_by_label_contains("hidden").is_some(), "a chip line under the toolbar");
-    h.get_by_label_contains("✕").click();
+    h.get_by_label_contains("✖").click();
     h.run();
     h.run();
     assert!(h.query_by_label(&name).is_some());

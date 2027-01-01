@@ -62,7 +62,13 @@ pub fn num(v: f64) -> String {
     format!("{v:.3}").trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 pub fn style(ctx: &egui::Context) {
-    theme::apply(ctx);
+    // Tests get the built-in fonts alone, so they prove the same on every
+    // system. The picture tests keep the Windows fonts, to show what a user sees.
+    if cfg!(all(test, not(feature = "render-tests"))) {
+        theme::apply_built_in_fonts(ctx);
+    } else {
+        theme::apply(ctx);
+    }
 }
 fn primary(ui: &mut Ui, label: &str) -> egui::Response {
     ui.add(egui::Button::new(RichText::new(label).strong().color(pal().on_accent)).fill(accent()))
