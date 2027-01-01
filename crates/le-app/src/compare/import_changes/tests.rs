@@ -2,6 +2,7 @@ use super::*;
 use crate::compare::link::{CopyWhat, Link, Pane, Tools};
 use crate::grid::HexGrid;
 use crate::plot::Plot2D;
+use crate::tests::settled;
 use crate::theme::Colours;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
@@ -166,24 +167,21 @@ fn harness(setup: Setup) -> Harness<'static, State> {
         .with_max_steps(64)
         .with_context_setup(crate::theme::apply)
         .build_ui_state(frame, state);
-    h.run();
-    h.run();
+    settled(&mut h);
     h
 }
 
 fn command(h: &mut Harness<'static, State>, cmd: crate::compare::link::Cmd) {
     h.state_mut().run(cmd);
-    h.run();
+    settled(h);
 }
 
-/// Let the maps view finish matching, then show the result.
-fn settle(h: &mut Harness<'static, State>) {
-    h.run();
-    if let Some(t) = h.state_mut().tools.as_mut() {
-        t.maps.match_fixture();
-    }
-    h.run();
-    h.run();
+/// Opening the maps view can show a spinner until the local comparison
+/// finishes. Let that worker answer before requesting the fixture match.
+fn match_maps(h: &mut Harness<'static, State>) {
+    settled(h);
+    h.state_mut().tools_mut().maps.match_fixture();
+    settled(h);
 }
 
 const SHIFT: usize = 0x300;
@@ -232,9 +230,7 @@ fn donor_job() -> Setup {
 /// Open the maps view, tick these maps, send them, close the maps view.
 fn send(h: &mut Harness<'static, State>, names: &[&str]) {
     h.get_by_label("Maps…").click();
-    h.run();
-    h.run();
-    settle(h);
+    match_maps(h);
     assert!(h.state().tools().maps.open, "the Maps button opens the maps view");
     for n in names {
         h.get_by_label(&format!("Tick {n}")).click();
@@ -265,12 +261,12 @@ fn render_compare_dialogs() {
     let Some(out) = std::env::var_os("LT_RENDER_DIR").map(std::path::PathBuf::from) else { return };
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0", "M1"]);
     h.render().unwrap().save(out.join("import-changes.png")).unwrap();
     h.state_mut().tools_mut().import.open = false;
     h.state_mut().tools_mut().maps.open = true;
-    h.run();
+    settled(&mut h);
     h.run();
     h.render().unwrap().save(out.join("compare-maps.png")).unwrap();
 }
@@ -279,7 +275,7 @@ fn render_compare_dialogs() {
 fn assistant_requires_explicit_conversion_and_blocks_temperature_ratios_even_in_bulk() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0"]);
     let mut pair = h.state().tools().import.items[0].map.clone();
     pair.a_map.unit = "°C".into();
@@ -307,7 +303,7 @@ fn assistant_requires_explicit_conversion_and_blocks_temperature_ratios_even_in_
 fn ticked_maps_reach_the_assistant_and_difference_and_ratio_land_at_the_offset_as_one_undo_step() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0", "M1"]);
     {
         let ic = &h.state().tools().import;
@@ -383,7 +379,7 @@ fn a_conflict_is_shown_and_the_map_can_be_skipped_and_the_report_is_saved() {
     setup.a_maps.push(sum);
     let mut h = harness(setup);
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0", "M1", "M2"]);
     // The conflicts are shown.
     assert!(h.query_by_label_contains("B already differs from its reference in 2 cells").is_some());
@@ -434,7 +430,7 @@ fn applying_to_a_read_only_side_is_refused() {
     let mut h = harness(donor_job());
     h.state_mut().b_writable = false;
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0"]);
     let before = b_bytes(&h, M0 + SHIFT, 8);
     h.get_by_label("Apply to B").click_accesskit();
@@ -446,7 +442,7 @@ fn applying_to_a_read_only_side_is_refused() {
         assert!(s.b.changes.is_empty());
     }
     assert_eq!(b_bytes(&h, M0 + SHIFT, 8), before, "nothing was written");
-    // Only change write access. settle() would request a fresh match,
+    // Only change write access. match_maps() would request a fresh match,
     // which requires sending the newly reviewed pairs to Import again.
     h.state_mut().b_writable = true;
     h.run();
@@ -469,12 +465,12 @@ fn the_workspace_offset_and_colours_reach_the_maps_view_and_its_offset_comes_bac
         assert_eq!(cm.higher, s.colours.higher, "the user's higher colour");
         assert_eq!(cm.lower, s.colours.lower, "the user's lower colour");
     }
-    settle(&mut h);
+    match_maps(&mut h);
     let row = h.state().tools().maps.rows().iter().find(|r| r.row.a == 0).cloned().unwrap();
     assert_eq!(row.row.b.unwrap().address as usize, M0 + SHIFT, "matched at the workspace's offset");
     // The ribbon's Compare maps opens the view.
     h.state_mut().tools_mut().maps.open = true;
-    h.run();
+    settled(&mut h);
     assert!(h.state().tools().maps.open);
     // An offset typed in the maps view comes back to the workspace.
     h.get_by_label("Offset of B (hex)").click();
@@ -483,8 +479,7 @@ fn the_workspace_offset_and_colours_reach_the_maps_view_and_its_offset_comes_bac
     h.get_by_label("Offset of B (hex)").type_text("310");
     h.run();
     h.key_press(egui::Key::Enter);
-    h.run();
-    h.run();
+    settled(&mut h);
     assert_eq!(h.state().link.offset, 0x310, "the maps view's offset is the workspace's now");
 }
 
@@ -497,7 +492,7 @@ fn copy_a_to_b_takes_the_map_under_the_cursor() {
     setup.a_writes[0] = (M0, vec![110, 111, 112, 100, 100, 115, 116, 117]);
     let mut h = harness(setup);
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     // The cursor on M0's last cell, nothing selected: the whole map is copied,
     // not just the run of differences under the cursor.
     h.state_mut().a.move_cursor(M0 as i64 + 6, false);
@@ -604,7 +599,7 @@ fn real_file_tune_carried_over_to_a_shifted_recipient() {
     let setup = Setup { a_original: bin.clone(), a_maps: maps.clone(), a_writes, b_original: b.clone(), b_writes: Vec::new() };
     let mut h = harness(setup);
     command(&mut h, crate::compare::link::Cmd::Offset(REAL_SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     // Tick the three maps and send them, as the maps view does.
     {
         let s = h.state_mut();
@@ -736,7 +731,7 @@ fn real_file_map_with_other_stock_values_found_by_axis() {
     let setup = Setup { a_original: bin.clone(), a_maps: maps.clone(), a_writes, b_original: b.clone(), b_writes: Vec::new() };
     let mut h = harness(setup);
     command(&mut h, crate::compare::link::Cmd::Offset(REAL_SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     {
         let s = h.state_mut();
         let cm = &mut s.tools_mut().maps;
@@ -780,14 +775,14 @@ fn real_file_map_with_other_stock_values_found_by_axis() {
 #[test]
 fn review_compare_refreshes_scaling_and_write_permissions_on_definition_only_edits() {
     let mut h = harness(donor_job());
-    settle(&mut h);
+    match_maps(&mut h);
     let s = h.state_mut();
     let mut pack = s.project.pack_list().next().unwrap().0.clone();
     let id = pack.maps[0].map_id.clone();
     pack.maps[0].read_only = true;
     pack.maps[0].factor = 2.;
     s.project.save_pack(pack).unwrap();
-    settle(&mut h);
+    match_maps(&mut h);
     let sides = h.state().tools().maps.sides();
     let m = sides.a.maps.iter().find(|m| m.map_id == id).unwrap();
     assert_eq!((m.factor, m.read_only), (2., true));
@@ -797,7 +792,7 @@ fn review_compare_refreshes_scaling_and_write_permissions_on_definition_only_edi
 fn moving_an_exclusion_rebuilds_the_preview_even_if_the_count_is_unchanged() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0"]);
     let import = &mut h.state_mut().tools_mut().import;
     let mut inputs = import.inputs.clone().unwrap();
@@ -921,7 +916,7 @@ fn realignment_discards_the_queued_import_until_the_new_destination_is_reviewed(
     assert_eq!(import.built().unwrap().plan.proposal.patches[0].offset, first);
     import.apply();
     command(&mut h, Cmd::Offset(0x500));
-    settle(&mut h);
+    match_maps(&mut h);
     let import = &h.state().tools().import;
     assert!(import.items.is_empty());
     assert!(import.refused.is_some());
@@ -969,7 +964,7 @@ fn changing_offset_after_drawing_rejects_an_apply_from_the_same_frame() {
 fn changing_pack_after_preview_discards_queued_import_and_old_matches() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0"]);
     let s = h.state_mut();
     s.tools_mut().import.apply();
@@ -981,7 +976,7 @@ fn changing_pack_after_preview_discards_queued_import_and_old_matches() {
     assert!(tools.maps.rows().is_empty());
     assert!(tools.import.items.is_empty());
     assert!(tools.import.refused.is_some());
-    settle(&mut h);
+    match_maps(&mut h);
     assert_eq!(b_bytes(&h, M0 + SHIFT, 8), M0_B);
     assert!(h.state().b.changes.is_empty());
 }
@@ -1042,7 +1037,7 @@ fn configured_checksum_storage_blocks_a_whole_word_and_cannot_be_unskipped() {
     let mut h = harness(job);
     configure_storage(&h.state().other, M0 + SHIFT + 1);
     command(&mut h, Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0"]);
     let ic = &mut h.state_mut().tools_mut().import;
     ic.set_skip(0, false);
@@ -1064,7 +1059,7 @@ fn configured_storage_on_source_blocks_raw_selection_and_changes_invalidate_prev
     for read_again in [true, false] {
         let mut h = harness(donor_job());
         command(&mut h, Cmd::Offset(SHIFT as i64));
-        settle(&mut h);
+        match_maps(&mut h);
         send(&mut h, &["M0"]);
         assert!(!h.state_mut().tools_mut().import.built().unwrap().plan.proposal.is_empty());
         h.state_mut().tools_mut().import.apply();
@@ -1078,7 +1073,7 @@ fn configured_storage_on_source_blocks_raw_selection_and_changes_invalidate_prev
     }
     let mut h = harness(donor_job());
     command(&mut h, Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     configure_storage(&h.state().project, M0 + 1);
     h.state_mut().a.move_cursor(M0 as i64, false);
     h.state_mut().a.move_cursor(M0 as i64 + 2, true);
@@ -1091,7 +1086,7 @@ fn configured_storage_on_source_blocks_raw_selection_and_changes_invalidate_prev
 fn both_missing_output_labels_require_review_and_never_auto_approve_a_ratio() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0"]);
     let mut pair = h.state().tools().import.items[0].map.clone();
     pair.a_map.unit.clear();
@@ -1113,7 +1108,7 @@ fn both_missing_output_labels_require_review_and_never_auto_approve_a_ratio() {
 fn a_click_applies_only_the_preview_that_was_on_screen() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0", "M1"]);
     let planned = |h: &mut Harness<'static, State>| h.state_mut().tools_mut().import.built().unwrap().plan.planned.len();
     assert_eq!(planned(&mut h), 2);
@@ -1139,7 +1134,7 @@ fn a_click_applies_only_the_preview_that_was_on_screen() {
 fn a_preview_replaced_while_the_mouse_is_down_is_not_applied_on_release() {
     let mut h = harness(donor_job());
     command(&mut h, crate::compare::link::Cmd::Offset(SHIFT as i64));
-    settle(&mut h);
+    match_maps(&mut h);
     send(&mut h, &["M0", "M1"]);
     let at = h.get_by_label("Apply to B").rect().center();
     h.hover_at(at);

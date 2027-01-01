@@ -1,12 +1,12 @@
 use super::*;
 use crate::app::start::Choice;
+use crate::flow_tests::until;
 use crate::services::converting::{NEED_NATIVE, fake::WinOlsFake};
 use crate::services::extensions::{Guarded, tests::TestAccount};
 use egui_kittest::{Harness, kittest::Queryable};
 use le_core::project::Project;
 use std::fs;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
 
 const TICK: &str = "I have the right to use and send these files";
 
@@ -47,24 +47,12 @@ impl World {
         le_core::index::find_projects(&self.dir.path().join("projects"))
     }
 
-    fn step_until(&mut self, what: &str, done: impl Fn(&Harness<'static, EditorWindow>) -> bool) {
-        let start = Instant::now();
-        loop {
-            self.h.run_steps(2);
-            if done(&self.h) {
-                return;
-            }
-            assert!(start.elapsed() < Duration::from_secs(30), "never happened: {what}");
-            std::thread::sleep(Duration::from_millis(10));
-        }
-    }
-
     /// Drop the folder and wait for the question about it.
     fn drop_folder(&mut self) {
         let jobs = self.jobs();
         self.h.state_mut().drop_file(jobs);
-        self.step_until("the question", |h| h.state().tools.ols_confirm.as_ref().is_some_and(|ask| !ask.reading()));
-        // Let the screen settle at its new size before anything is clicked.
+        // The confirmation keeps repainting until dismissed. Wait for its contents, then let it resize.
+        until(&mut self.h, "WinOLS folder preview", |app| app.tools.ols_confirm.as_ref().is_some_and(|ask| !ask.reading()));
         self.h.run_steps(4);
     }
 
@@ -75,7 +63,7 @@ impl World {
 
     /// Wait for the run to end. Its window stays, with the results.
     fn finish(&mut self) {
-        self.step_until("the run", |h| h.state().tools.ols_import.as_ref().is_some_and(|job| !job.running()));
+        until(&mut self.h, "WinOLS import to finish", |app| app.tools.ols_import.as_ref().is_some_and(|job| !job.running()));
         self.h.run_steps(3);
     }
 
@@ -213,7 +201,7 @@ fn a_dropped_folder_without_winols_files_says_so() {
     let mut w = world(&[("a.kp", "a")]);
     let jobs = w.jobs();
     w.h.state_mut().drop_file(jobs);
-    w.step_until("the answer", |h| h.state().tools.ols_confirm.is_none());
+    until(&mut w.h, "WinOLS folder scan result", |app| app.tools.ols_confirm.is_none());
     let text = problem(w.h.state()).unwrap();
     assert!(text.starts_with("No WinOLS .ols files were found in "), "{text}");
 }
