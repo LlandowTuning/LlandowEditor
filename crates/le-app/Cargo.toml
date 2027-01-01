@@ -57,7 +57,7 @@ libloading = "0.8.9"
 num-traits = { version = "0.2", features = ["i128"] }
 # Shortcuts and the Installed apps entry of the installed editor, and the system's print command for a PDF.
 # The renderer already links this crate.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
 base64 = "0.22"
