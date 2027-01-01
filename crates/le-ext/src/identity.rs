@@ -453,7 +453,8 @@ mod tests {
         let made = load_or_create(&dir.join("blocked").join(FILE_NAME));
         assert!(parse_serial(&made.serial).is_some());
         let note = made.regenerated.expect("a note is kept");
-        assert!(note.reason.contains("could not be saved"), "{}", note.reason);
+        // Windows says the file is not there and fails at saving; elsewhere reading already fails.
+        assert!(note.reason.contains("could not be saved") || note.reason.contains("could not be read"), "{}", note.reason);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

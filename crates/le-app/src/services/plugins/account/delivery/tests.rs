@@ -64,11 +64,11 @@ fn bundle(dir: &TempDir, window: &PluginsWindow) -> (Offer, Vec<u8>) {
 fn request(h: &mut Harness<'_, PluginsWindow>, label: &str) {
     h.get_by_label(label).click();
     for _ in 0..500 {
-        h.run();
+        let _ = h.run_ok();
         if let Some(d) = &h.state().forms.delivery {
             assert!(d.error.is_none(), "{:?}", d.error);
             if d.pending.is_none() {
-                h.run();
+                crate::tests::settled(h);
                 return;
             }
         }
@@ -101,18 +101,18 @@ fn signed_in_delivery_waits_for_each_click_and_revalidates_the_session_at_review
         window,
     );
     let available = "Available plugins…";
-    h.run();
+    crate::tests::settled(&mut h);
     assert!(h.query_by_label(available).is_none());
     sign_in("initial");
-    h.run();
+    crate::tests::settled(&mut h);
     assert!(h.query_by_label(available).is_none(), "sign-in alone must not enable a plugin");
     let (m, hash) = h.state().manifest_of("supplier").unwrap();
     h.state_mut().manager.grants.grant(&m, &hash, &m.requested());
     h.state_mut().manager.grants.grants.get_mut(&m.id).unwrap().capabilities.remove(&Capability::Log);
-    h.run();
+    crate::tests::settled(&mut h);
     assert!(h.query_by_label(available).is_none(), "legacy network-only approval cannot fetch packages");
     h.state_mut().manager.grants.grant(&m, &hash, &m.requested());
-    h.run();
+    crate::tests::settled(&mut h);
     assert!(h.state().forms.delivery.is_none(), "opening or signing in cannot make a request");
     request(&mut h, available);
     assert!(h.state().package.is_none() && !destination.exists());
@@ -120,18 +120,18 @@ fn signed_in_delivery_waits_for_each_click_and_revalidates_the_session_at_review
     h.get_by_label("Install");
     assert!(!destination.exists());
     sign_in("different-session-with-the-same-display-name");
-    h.run();
+    crate::tests::settled(&mut h);
     assert!(h.state().package.is_none() && h.state().forms.delivery.is_none());
     assert!(!destination.exists());
     request(&mut h, available);
     h.state_mut().save_grants("Access changed".into());
-    h.run();
+    crate::tests::settled(&mut h);
     assert!(h.state().forms.delivery.is_none());
     request(&mut h, available);
     request(&mut h, "Review…");
     assert!(!destination.exists());
     h.get_by_label("Install").click();
-    h.run();
+    crate::tests::settled(&mut h);
     assert_eq!(std::fs::read(&destination).unwrap(), bytes);
     let installed = package::read(&destination).unwrap();
     assert_eq!(h.state().manager.grants.status_for(installed.manifest.as_ref().unwrap(), &installed.hash), Status::NotGranted);
