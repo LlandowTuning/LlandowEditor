@@ -232,7 +232,7 @@ jobs:
             --armor --detach-sign --output dist/SHA256SUMS-linux.asc dist/SHA256SUMS-linux
           rm -rf "$GNUPGHOME"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.os }}
           path: dist/
