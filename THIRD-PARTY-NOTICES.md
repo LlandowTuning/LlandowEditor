@@ -21,7 +21,7 @@ package come with `python tools/third_party_licences.py --full OUT.md`.
 - csv 1.4.0: 'Unlicense/MIT' is not an SPDX expression (a slash stands for OR)
 - csv-core 0.1.13: 'Unlicense/MIT' is not an SPDX expression (a slash stands for OR)
 - downcast-rs 1.2.1: 'MIT/Apache-2.0' is not an SPDX expression (a slash stands for OR)
-- epaint_default_fonts 0.38.0: '(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0' accepted by exception (Ubuntu-font-1.0); see deny.toml
+- epaint_default_fonts 0.38.1: '(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0' accepted by exception (Ubuntu-font-1.0); see deny.toml
 - fnv 1.0.7: 'Apache-2.0 / MIT' is not an SPDX expression (a slash stands for OR)
 - foreign-types 0.5.0: 'MIT/Apache-2.0' is not an SPDX expression (a slash stands for OR)
 - foreign-types-macros 0.2.4: 'MIT/Apache-2.0' is not an SPDX expression (a slash stands for OR)
@@ -155,24 +155,24 @@ package come with `python tools/third_party_licences.py --full OUT.md`.
 | document-features | 0.2.12 | MIT OR Apache-2.0 | https://github.com/slint-ui/document-features |
 | downcast-rs | 1.2.1 | MIT/Apache-2.0 | https://github.com/marcianx/downcast-rs |
 | dpi | 0.1.2 | Apache-2.0 AND MIT | https://github.com/rust-windowing/winit |
-| ecolor | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui |
+| ecolor | 0.38.1 | MIT OR Apache-2.0 | https://github.com/emilk/egui |
 | eframe | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/eframe |
-| egui | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui |
+| egui | 0.38.1 | MIT OR Apache-2.0 | https://github.com/emilk/egui |
 | egui-wgpu | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/egui-wgpu |
 | egui-winit | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/egui-winit |
 | egui_extras | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui |
 | egui_glow | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/egui_glow |
 | egui_system_font_provider | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/egui_system_font_provider |
 | either | 1.19.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/either |
-| emath | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/emath |
+| emath | 0.38.1 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/emath |
 | encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | https://github.com/hsivonen/encoding_rs |
 | endi | 1.1.1 | MIT | https://github.com/zeenix/endi |
 | enum-map | 3.1.0 | MIT OR Apache-2.0 | https://codeberg.org/sugar700/enum-map |
 | enum-map-derive | 1.0.1 | MIT OR Apache-2.0 | https://codeberg.org/sugar700/enum-map |
 | enumflags2 | 0.7.12 | MIT OR Apache-2.0 | https://github.com/meithecatte/enumflags2 |
 | enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 | https://github.com/meithecatte/enumflags2 |
-| epaint | 0.38.0 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/epaint |
-| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 | https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts |
+| epaint | 0.38.1 | MIT OR Apache-2.0 | https://github.com/emilk/egui/tree/main/crates/epaint |
+| epaint_default_fonts | 0.38.1 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 | https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts |
 | equivalent | 1.0.3 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent |
 | errno | 0.3.15 | MIT OR Apache-2.0 | https://github.com/lambda-fairy/rust-errno |
 | error-code | 3.4.0 | BSL-1.0 | https://github.com/DoumanAsh/error-code |
