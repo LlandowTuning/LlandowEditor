@@ -77,6 +77,7 @@ jobs:
     env:
       # On a tag, signing is required; by hand, it is optional.
       REQUIRE_SIGNING: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
     steps:
       - uses: actions/checkout@v7
 
@@ -108,7 +109,7 @@ jobs:
 
       - name: Install cargo-packager
         shell: bash
-        run: cargo install cargo-packager --locked
+        run: cargo install cargo-packager --version 0.11.8 --locked
 
       - name: Build (release, no development tools)
         shell: bash
@@ -142,11 +143,12 @@ jobs:
           FORMATS: ${{ matrix.formats }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: |
+          # cargo-packager resolves binary, resource and output paths relative
+          # to the generated configuration, so keep it at the checkout root.
           jq --arg v "$VERSION" --argjson f "$FORMATS" --arg id "$APPLE_SIGNING_IDENTITY" '
             .version = $v | .formats = $f
             | if $id != "" then .macos.signingIdentity = $id else . end
-          ' packaging/packager.json > target/packager.json
-          cat target/packager.json
+          ' packaging/packager.json > packager.release.json
 
       - name: Check the macOS signing secrets
         if: runner.os == 'macOS'
@@ -188,7 +190,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           # linuxdeploy is itself an AppImage; FUSE is not available in containers.
           APPIMAGE_EXTRACT_AND_RUN: "1"
-        run: cargo packager --release --config target/packager.json
+        run: cargo packager --release --config packager.release.json
 
       - name: Sign the installer (Windows)
         if: runner.os == 'Windows' && env.SIGNTOOL != ''
@@ -201,6 +203,47 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           Remove-Item $env:PFX
+
+      - name: Verify the MSI payload
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = Get-Item target/packages/*.msi
+          $installer = New-Object -ComObject WindowsInstaller.Installer
+          $db = $installer.OpenDatabase($msi.FullName, 0)
+          $view = $db.OpenView('SELECT FileName FROM File')
+          $view.Execute()
+          $names = while ($row = $view.Fetch()) { ($row.StringData(1) -split '\|')[-1] }
+          $view.Close()
+          foreach ($file in 'llandoweditor.exe','llandowanalyser.exe','llandoweditor-mcp.exe','THIRD-PARTY-NOTICES.md') {
+            if ($file -notin $names) { throw "Missing MSI file $file" }
+          }
+
+      - name: Verify the disk image and app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mount=$(mktemp -d)
+          hdiutil verify target/packages/*.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" target/packages/*.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/LlandowEditor.app/Contents"
+          plutil -lint "$app/Info.plist"
+          for bin in llandoweditor llandowanalyser llandoweditor-mcp; do
+            test -x "$app/MacOS/$bin"
+          done
+
+      - name: Verify both Linux packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          dpkg-deb --info target/packages/*.deb
+          dpkg-deb --extract target/packages/*.deb "$RUNNER_TEMP/deb"
+          target/packages/*.AppImage --appimage-extract > /dev/null
+          for bin in llandoweditor llandowanalyser llandoweditor-mcp; do
+            test -x "$RUNNER_TEMP/deb/usr/bin/$bin"
+            test -x "squashfs-root/usr/bin/$bin"
+          done
 
       # ---- Checksums for every OS; a detached GPG signature on Linux ---------
       - name: Collect the packages and their checksums

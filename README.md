@@ -26,7 +26,7 @@ The editor works offline and needs no account, and its Help is built in. Online 
 | Platform | Status |
 |---|---|
 | Windows x64 | [Download the alpha](https://llandoweditor.tuning.wales/updates/). It installs for your own Windows user without administrator rights and updates itself at each start. |
-| macOS and Linux | The editor is built on both. Packages are planned. |
+| Windows x64, macOS on Apple silicon and Linux x64 | [Standalone alpha packages](https://llandoweditor.tuning.wales/#downloads) with manual updates. |
 
 The source code of every release is on the same downloads page, with the licences.
 

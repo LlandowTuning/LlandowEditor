@@ -5,8 +5,11 @@ All notable changes to LlandowEditor are recorded here. The format follows
 
 ## [Unreleased]
 
+## 0.0.14 - 2027-01-02
+
 ### Editor
 
+- Standalone alpha packages are available for Windows x64 (MSI), Apple silicon (DMG) and Linux x64 (DEB and AppImage).
 - Every symbol and icon now shows on macOS and Linux. Arrows, the gear, ticks, crosses and the Switch icon used to come from a Windows font and could appear as empty boxes elsewhere. The Switch icon is now drawn by the editor and looks the same on every system.
 - In the project list, **Batch export**, **Search versions** and **Update projects…** move to a row of their own when the window is too narrow, instead of being drawn over **Columns…** and **Export list**.
 - A project imported from a folder of binaries that cannot be finished no longer leaves the empty folders that were made for it.
