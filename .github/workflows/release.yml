@@ -239,7 +239,9 @@ jobs:
         run: |
           dpkg-deb --info target/packages/*.deb
           dpkg-deb --extract target/packages/*.deb "$RUNNER_TEMP/deb"
-          target/packages/*.AppImage --appimage-extract > /dev/null
+          images=(target/packages/*.AppImage)
+          test "${#images[@]}" -eq 1
+          "${images[0]}" --appimage-extract > /dev/null
           for bin in llandoweditor llandowanalyser llandoweditor-mcp; do
             test -x "$RUNNER_TEMP/deb/usr/bin/$bin"
             test -x "squashfs-root/usr/bin/$bin"
