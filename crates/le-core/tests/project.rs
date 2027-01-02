@@ -160,6 +160,7 @@ fn a_second_instance_opens_read_only_and_the_lock_frees_when_the_writer_closes()
     let t = Temp::new();
     let mut writer = Project::create(&t.project(), "x", sample(1024)).unwrap();
     writer.write(0, 1, &[9]).unwrap();
+    writer.flush().unwrap();
 
     let mut reader = Project::open(&t.project()).unwrap();
     assert!(!reader.is_writable());
