@@ -127,15 +127,15 @@ package come with `python tools/third_party_licences.py --full OUT.md`.
 | core_detect | 1.0.0 | MIT/Apache-2.0 | https://github.com/thomcc/core_detect |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.2 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
-| cranelift-assembler-x64 | 0.138.2 | Apache-2.0 WITH LLVM-exception |  |
-| cranelift-bforest | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-bitset | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-codegen | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-codegen-shared | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-control | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-entity | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-frontend | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-native | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-assembler-x64 | 0.139.1 | Apache-2.0 WITH LLVM-exception |  |
+| cranelift-bforest | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-bitset | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-codegen | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-codegen-shared | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-control | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-entity | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-frontend | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-native | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
 | crc32fast | 1.5.6 | MIT OR Apache-2.0 | https://github.com/srijs/rust-crc32fast |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam |
 | crunchy | 0.2.4 | MIT | https://github.com/eira-fransham/crunchy |
@@ -352,8 +352,8 @@ package come with `python tools/third_party_licences.py --full OUT.md`.
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | https://github.com/bkchr/proc-macro-crate |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2 |
 | profiling | 1.0.18 | MIT OR Apache-2.0 | https://github.com/aclysma/profiling |
-| pulley-interpreter | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime/tree/main/pulley |
-| pulley-macros | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros |
+| pulley-interpreter | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime/tree/main/pulley |
+| pulley-macros | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | https://github.com/awxkee/pxfm |
 | quick-error | 2.0.1 | MIT/Apache-2.0 | http://github.com/tailhook/quick-error |
 | quick-xml | 0.37.5 | MIT | https://github.com/tafia/quick-xml |
@@ -479,17 +479,17 @@ package come with `python tools/third_party_licences.py --full OUT.md`.
 | wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro |
 | wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
 | wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared |
-| wasm-encoder | 0.263.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder |
-| wasmparser | 0.263.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser |
-| wasmprinter | 0.263.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmprinter |
-| wasmtime | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-environ | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-component-util | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-core | 51.0.2 | Apache-2.0 WITH LLVM-exception |  |
-| wasmtime-internal-cranelift | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-jit-icache-coherence | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-unwinder | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-versioned-export-macros | 51.0.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasm-encoder | 0.264.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder |
+| wasmparser | 0.264.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser |
+| wasmprinter | 0.264.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmprinter |
+| wasmtime | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-environ | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-component-util | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-core | 52.0.1 | Apache-2.0 WITH LLVM-exception |  |
+| wasmtime-internal-cranelift | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-jit-icache-coherence | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-unwinder | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-versioned-export-macros | 52.0.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
 | wayland-backend | 0.3.17 | MIT | https://github.com/smithay/wayland-rs |
 | wayland-client | 0.31.15 | MIT | https://github.com/smithay/wayland-rs |
 | wayland-csd-frame | 0.3.0 | MIT | https://github.com/rust-windowing/wayland-csd-frame |
@@ -614,10 +614,10 @@ package come with `python tools/third_party_licences.py --full OUT.md`.
 | autocfg | 1.5.1 | Apache-2.0 OR MIT | https://github.com/cuviper/autocfg |
 | cc | 1.13.0 | MIT OR Apache-2.0 | https://github.com/rust-lang/cc-rs |
 | cfg_aliases | 0.2.2 | MIT | https://github.com/katharostech/cfg_aliases |
-| cranelift-assembler-x64-meta | 0.138.2 | Apache-2.0 WITH LLVM-exception |  |
-| cranelift-codegen-meta | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
-| cranelift-isle | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime/tree/main/cranelift/isle |
-| cranelift-srcgen | 0.138.2 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-assembler-x64-meta | 0.139.1 | Apache-2.0 WITH LLVM-exception |  |
+| cranelift-codegen-meta | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
+| cranelift-isle | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime/tree/main/cranelift/isle |
+| cranelift-srcgen | 0.139.1 | Apache-2.0 WITH LLVM-exception | https://github.com/bytecodealliance/wasmtime |
 | find-msvc-tools | 0.1.17 | MIT OR Apache-2.0 | https://github.com/rust-lang/cc-rs |
 | gl_generator | 0.14.0 | Apache-2.0 | https://github.com/brendanzab/gl-rs/ |
 | heck | 0.5.0 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck |
